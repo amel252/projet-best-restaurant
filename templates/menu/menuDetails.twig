@@ -46,7 +46,7 @@
                 
                 <div class="menu-detail-actions">
                     {% if app.user %}
-                        <a href="{{ path('app_cart') }}" class="menu-order-btn">
+                        <a href="{{ path('app_order', {id: menu.id}) }}" class="menu-order-btn">
                             Commander
                         </a>
                     {% else %}
