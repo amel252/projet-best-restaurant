@@ -164,18 +164,43 @@
 
   function navmenuScrollspy() {
     navmenulinks.forEach(navmenulink => {
-      if (!navmenulink.hash) return;
-      let section = document.querySelector(navmenulink.hash);
+
+      // On ignore les liens qui ne pointent pas vers une ancre.
+      const href = navmenulink.getAttribute('href');
+
+      if (!href || !href.startsWith('#') || href.length <= 1) {
+        navmenulink.classList.remove('active');
+        return;
+      }
+
+      // On vérifie que le sélecteur est valide.
+      let section;
+
+      try {
+        section = document.querySelector(href);
+      } catch (error) {
+        return;
+      }
+
       if (!section) return;
+
       let position = window.scrollY + 200;
-      if (position >= section.offsetTop && position <= (section.offsetTop + section.offsetHeight)) {
-        document.querySelectorAll('.navmenu a.active').forEach(link => link.classList.remove('active'));
+
+      if (
+        position >= section.offsetTop &&
+        position <= section.offsetTop + section.offsetHeight
+      ) {
+        document.querySelectorAll('.navmenu a.active').forEach(link => {
+          link.classList.remove('active');
+        });
+
         navmenulink.classList.add('active');
       } else {
         navmenulink.classList.remove('active');
       }
-    })
+    });
   }
+
   window.addEventListener('load', navmenuScrollspy);
   document.addEventListener('scroll', navmenuScrollspy);
 

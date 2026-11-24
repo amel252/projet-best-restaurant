@@ -58,6 +58,8 @@ class Order
     #[ORM\Column(type: Types::TEXT, nullable: true)]
     private ?string $stripe_session_id = null;
 
+    #[ORM\Column(length: 20, nullable: true)]
+    private ?string $paymentMethod = null;
    
     public function getId(): ?int
     {
@@ -207,7 +209,19 @@ class Order
 
         return $this;
     }
+    // Mode de paiement
 
+    public function getPaymentMethod(): ?string
+    {
+        return $this->paymentMethod;
+    }
+
+    public function setPaymentMethod(?string $paymentMethod): static
+    {
+        $this->paymentMethod = $paymentMethod;
+
+        return $this;
+    }
     /* Stripe */ 
     public function getStripeSessionId(): ?string
     {

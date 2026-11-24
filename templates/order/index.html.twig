@@ -1,60 +1,182 @@
-
 {% extends 'base.html.twig' %}
-
 {% block body %}
 
-<div class="order-page ">
-
-    <div class="container">
-        <div class="order-header">
-            <span class="order-subtitle">Commande</span>
-            <h1>Ma commande</h1>
-            <p>Choisissez votre adresse et votre mode de livraison.</p>
-        </div>
+<div class="order-page">
+    
+    {{ form_start(orderForm, {
+        attr: {
+            class: 'delivery-form',
+            novalidate: 'novalidate'
+        }
+    }) }}
+        {# GRAND BLOC EXTÉRIEUR QUI CONTIENT TOUT #}
         <div class="order-card">
-
-            {{ form_start(deliverForm, {
-                'action': path('app_order_summary'),
-                'attr': {
-                    'class': 'delivery-form',
-                    'novalidate': 'novalidate'
-                    }}) }}
-
-                <div class="delivery-section">
-
-                    <div class="delivery-section-header">
-                        <h2>Adresse de livraison</h2>
-                        <p>Sélectionnez l'adresse à laquelle vous souhaitez recevoir votre commande.</p>
+            {# 1. BLOC MENU #}
+            <section class="order-panel">
+                <div class="order-menu-content">
+                    <h4>{{ menu.title }}</h4>
+                    <div class="order-menu-description">
+                        {{ menu.description|raw }}
                     </div>
-
-                    <div class="delivery-addresses">
-                        {{ form_row(deliverForm.addresses) }}
-                    </div>
-
-                    <a href="{{ path('app_account_address_form') }}"
-                       class="add-address-link">
-                        <i class="bi bi-plus-circle"></i>
-                        Ajouter une nouvelle adresse de livraison
-                    </a>
-                </div>
-
-                <div class="delivery-separator"></div>
-                <div class="delivery-section">
-                    <div class="delivery-section-header">
-                        <h2>Mode de livraison</h2>
-                        {# <p>Choisissez votre transporteur.</p> #}
-                    </div>
-                    <div class="delivery-carriers">
-                        {{ form_row(deliverForm.carriers) }}
-                        
+                    <div class="order-menu-details">
+                        <p>
+                            <strong>Prix du menu :</strong>
+                            {{ menu.basePrice|number_format(2, ',', ' ') }} €
+                        </p>
+                        <p>
+                            <strong>Nombre minimum de personnes :</strong>
+                            {{ menu.minPeople }}
+                        </p>
                     </div>
                 </div>
-                <div class="delivery-submit">
-                    {{ form_widget(deliverForm.Submit) }}
+            </section>
+
+            {# 2. BLOC INFORMATIONS CLIENT #}
+            <section class="order-panel">
+                <h2>Vos informations</h2>
+                <div class="order-form-grid">
+                    <div class="order-form-field">
+                        <label for="customer-last-name">Nom</label>
+                        <input
+                            id="customer-last-name"
+                            type="text"
+                            value="{{ user.lastName }}"
+                            readonly
+                        >
+                    </div>
+
+                    <div class="order-form-field">
+                        <label for="customer-first-name">Prénom</label>
+                        <input
+                            id="customer-first-name"
+                            type="text"
+                            value="{{ user.firstName }}"
+                            readonly
+                        >
+                    </div>
+                    <div class="order-form-field">
+                        <label for="customer-email">Adresse e-mail</label>
+                        <input
+                            id="customer-email"
+                            type="email"
+                            value="{{ user.email }}"
+                            readonly
+                        >
+                    </div>
+                    <div class="order-form-field">
+                        <label for="customer-phone">Téléphone</label>
+                        <input
+                            id="customer-phone"
+                            type="text"
+                            value="{{ user.gsm }}"
+                            readonly
+                        >
+                    </div>
                 </div>
-            {{ form_end(deliverForm) }}
+            </section>
+
+            {# 3. BLOC INFORMATIONS DE LA PRESTATION #}
+            <section class="order-panel">
+                <h2>Votre prestation</h2>
+                <div class="order-form-grid">
+                    <div class="order-form-field">
+                        {{ form_label(orderForm.numberOfPeople) }}
+                        {{ form_widget(orderForm.numberOfPeople) }}
+                        {{ form_errors(orderForm.numberOfPeople) }}
+                    </div>
+                    <div class="order-form-field">
+                        {{ form_label(orderForm.prestationDate) }}
+                        {{ form_widget(orderForm.prestationDate) }}
+                        {{ form_errors(orderForm.prestationDate) }}
+                    </div>
+                    <div class="order-form-field">
+                        {{ form_label(orderForm.prestationTime) }}
+                        {{ form_widget(orderForm.prestationTime) }}
+                        {{ form_errors(orderForm.prestationTime) }}
+                    </div>
+                    <div class="order-form-field">
+                        {{ form_label(orderForm.deliveryAddress) }}
+                        {{ form_widget(orderForm.deliveryAddress) }}
+                        {{ form_errors(orderForm.deliveryAddress) }}
+                        <p class="order-form-info">
+                            Les frais de livraison sont calculés selon l'adresse de prestation.
+                        </p>
+                    </div>
+                </div>
+                <div class="order-submit">
+                    <button type="submit"
+                            name="update_price"
+                            value="1"
+                            class="btn-submit">
+                        Mettre à jour le prix
+                    </button>
+                </div>
+            </section>
+
+            {# 4. BLOC RÉCAPITULATIF DE LA COMMANDE #}
+            <section class="order-panel">
+                <h2>Récapitulatif de votre commande</h2>
+                <div
+                    id="order-summary"
+                    class="order-summary"
+                    data-base-price="{{ menu.basePrice|number_format(2, '.', '') }}"
+                    data-min-people="{{ menu.minPeople }}"
+                    data-delivery-price="{{ deliveryPrice }}"
+                    data-people-input-id="{{ orderForm.numberOfPeople.vars.id }}"
+                >
+                    <div class="summary-line">
+                        <span>Sous-total du menu</span>
+                        <strong id="summary-subtotal">
+                            {{ menuSubtotal|number_format(2, ',', ' ') }} €
+                        </strong>
+                    </div>
+                    <div class="summary-line-discount">
+                        <span>Remise</span>
+                        <strong id="summary-discount">
+                            - {{ discountAmount|number_format(2, ',', ' ') }} €
+                        </strong>
+                        <p class="summary-discount-info">
+                            Une remise de 10 % est appliquée à partir de 5 personnes
+                            supplémentaires par rapport au minimum du menu.
+                        </p>
+                    </div>
+                    <div class="summary-line">
+                        <span>Frais de livraison</span>
+                        <strong id="summary-delivery">
+                            {{ deliveryPrice|number_format(2, ',', ' ') }} €
+                        </strong>
+                    </div>
+                    <div class="summary-line summary-total">
+                        <span>Total à payer</span>
+                        <strong id="summary-total">
+                            {{ totalPrice|number_format(2, ',', ' ') }} €
+                        </strong>
+                    </div>
+                </div>
+                
+
+            </section>
+
+            {# 5. BLOC MODE DE PAIEMENT #}
+            <section class="order-panel">
+                <h2>Mode de paiement</h2>
+                {{ form_widget(orderForm.paymentMethod) }}
+                {{ form_errors(orderForm.paymentMethod) }}
+            </section>
+            {# BOUTON DE VALIDATION DANS LE GRAND BLOC #}
+            <div class="order-submit">
+                <button type="submit" 
+                    name="proceed_payment" 
+                    class="btn-submit" 
+                    value="1">
+                    Accéder au paiement
+                </button>
+            </div>
         </div>
-    </div>
+    {{ form_end(orderForm) }}
+
 </div>
+
+<script src="{{ asset('assets/js/order.js') }}" defer></script>
 
 {% endblock %}

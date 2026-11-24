@@ -2,67 +2,101 @@
 
 namespace App\Form;
 
-use App\Entity\Address;
-use App\Entity\Carrier;
-use Symfony\Bridge\Doctrine\Form\Type\EntityType;
+use App\Entity\Order;
 use Symfony\Component\Form\AbstractType;
-use Symfony\Component\Form\Extension\Core\Type\SubmitType;
+use Symfony\Component\Form\Extension\Core\Type\DateType;
+use Symfony\Component\Form\Extension\Core\Type\TextareaType;
+use Symfony\Component\Form\Extension\Core\Type\TimeType;
+use Symfony\Component\Form\Extension\Core\Type\IntegerType;
+use Symfony\Component\Form\Extension\Core\Type\ChoiceType;
 use Symfony\Component\Form\FormBuilderInterface;
 use Symfony\Component\OptionsResolver\OptionsResolver;
 use Symfony\Component\Validator\Constraints\NotBlank;
+use Symfony\Component\Validator\Constraints\GreaterThanOrEqual;
+
+
 
 class OrderType extends AbstractType
 {
     public function buildForm(FormBuilderInterface $builder, array $options): void
     {
         $builder
-            ->add('addresses', EntityType::class, [
-                'label' => 'Choisissez votre adresse de livraison',
+        // Adresse de prestation
+            ->add('deliveryAddress', TextareaType::class, [
+                'label' => ' Adresse de livraison',
+                'mapped' => false,
+                'data' => $options['delivery_address'],
                 'required' => true,
-                'class' => Address::class,
-                'expanded' => true,
-                'choices' => $options['addresses'],
-                'choice_label' => static function (Address $address): string {
-                    return (string) $address;
-                },
-                'label_html' => false,
+                'attr'=> [
+                    'placeholder'=> 'Saisissez votre adresse complète',
+                    'rows'=> 3,
+                ],
                 'constraints' => [
                     new NotBlank(
-                        message: 'Veuillez choisir une adresse de livraison.'
+                        message: 'Veuillez renseigner votre adresse de livraison.'
                     ),
                 ],
             ])
-            ->add('carriers', EntityType::class, [
-                'label' => 'Choisissez votre transporteur',
+            //  date de prestation
+            ->add('prestationDate', DateType::class, [
+                'label' => 'Date de la prestation',
+                'widget'=> 'single_text',
+                'input'=>'datetime',
                 'required' => true,
-                'class' => Carrier::class,
-                'expanded' => true,
-                'choices' => $options['carriers'],
-                'choice_label' => static function (Carrier $carrier): string {
-                    return sprintf(
-                        '%s — %s €',
-                        $carrier->getName() ?? '',
-                        number_format($carrier->getPrice() ?? 0, 2, ',', ' ')
-                    );
-                },
-                'label_html' => false,
                 'constraints' => [
                     new NotBlank(
-                        message: 'Veuillez choisir un transporteur.'
+                        message: 'Veuillez choisir la date de prestation.'
                     ),
                 ],
             ])
-            ->add('Submit', SubmitType::class, [
-                'label' => 'Valider',
+            //  heure souhaité 
+            ->add('prestationTime', TimeType::class, [
+                'label' => 'Heure souhaitée',
+                'widget' => 'single_text',
+                'input' => 'datetime',
+                'required' => true,
+                'constraints' => [
+                    new NotBlank(
+                        message: 'Veuillez choisir une heure.'
+                    ),
+                ],
+            ])
+            // nmbr personnes 
+            ->add('numberOfPeople', IntegerType::class, [
+                'label' => 'Nombre de personnes',
+                'required' => true,
+                'attr' => [
+                    'min' => 1,
+                    'placeholder' => 'Nombre de convives',
+                ],
+                'constraints' => [
+                    new NotBlank(
+                        message: 'Veuillez indiquer le nombre de personnes.'
+                    ),
+                    new GreaterThanOrEqual(
+                        value:1,
+                        message: 'Le nombre de personnes doit etre au minimum de 1'
+                    ),
+                ],
+            ])
+            ->add('paymentMethod', ChoiceType::class, [
+                'label' => 'Choisissez votre moyen de paiement',
+                'choices' => [
+                    'Carte bancaire (Stripe)' => 'stripe',
+                    'PayPal' => 'paypal',
+                ],
+                'expanded' => true,
+                'multiple' => false,
+                'required' => true
             ]);
     }
 
     public function configureOptions(OptionsResolver $resolver): void
     {
         $resolver->setDefaults([
-            'data_class' => null,
+            'data_class' => Order::class,
             'addresses' => [],
-            'carriers' => [],
+            'delivery_address' => '',
         ]);
     }
 }
