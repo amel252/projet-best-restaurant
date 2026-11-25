@@ -1,10 +1,6 @@
 
 {% extends 'base.html.twig' %}
 
-{% block title %}
-    Mes commandes - BestRestaurant
-{% endblock %}
-
 {% block body %}
 <section class="profile-page">
     <div class="container">
@@ -30,11 +26,23 @@
 
                             <div class="profile-order-details">
                                 <h3>Commande n° {{ order.id }}</h3>
+                                <p>
+                                    <span class="profile-info-label">Menu :</span>
+                                    <span class="profile-info-value">
+                                        {{ order.menu ? order.menu.title : 'Menu indisponible' }}
+                                    </span>
+                                </p>
 
                                 <p>
                                     <span class="profile-info-label">Date :</span>
                                     <span class="profile-info-value">
                                         {{ order.createdAt|date('d/m/Y') }}
+                                    </span>
+                                </p>
+                                <p>
+                                    <span class="profile-info-label">Date de prestation :</span>
+                                    <span class="profile-info-value">
+                                        {{ order.prestationDate ? order.prestationDate|date('d/m/Y') : 'Non renseignée' }}
                                     </span>
                                 </p>
 
@@ -61,27 +69,46 @@
                                 <p>
                                     <span class="profile-info-label">Paiement :</span>
                                     <span class="profile-info-value">
-                                        {% if paymentStatuses[order.id] is defined and paymentStatuses[order.id] == 'paid' %}
+                                        {% if order.state >= 2 %}
+                                            Payé
+                                        {% else %}
+                                            Non payé
+                                        {% endif %}
+                                        {# {% if paymentStatuses[order.id] is defined and paymentStatuses[order.id] == 'paid' %}
                                             Payé
                                         {% elseif paymentStatuses[order.id] is defined and paymentStatuses[order.id] == 'unpaid' %}
                                             Non payé
                                         {% else %}
                                             En attente de confirmation
-                                        {% endif %}
+                                        {% endif %} #}
+                                    </span>
+                                </p>
+                                <p>
+                                    <span class="profile-info-label">Prix du menu :</span>
+                                    <span class="profile-info-value">
+                                        {{ (order.menuSubtotal ?? 0)|price }}
+                                    </span>
+                                </p>
+                                <p>
+                                    <span class="profile-info-label">Remise :</span>
+                                    <span class="profile-info-value">
+                                        -{{ (order.discountAmount ?? 0)|price }}
+                                    </span>
+                                </p>
+                                <p>
+                                    <span class="profile-info-label">Livraison :</span>
+                                    <span class="profile-info-value">
+                                        {{ (order.deliveryPrice ?? 0)|price }}
                                     </span>
                                 </p>
                                 <p>
                                     <span class="profile-info-label">Prix total :</span>
                                     <span class="profile-info-value">
-                                        {{ (
-                                            order.orderDetails|reduce((total, detail) =>
-                                                total + (detail.productPriceWt * detail.productQuantity), 0
-                                            ) + order.carrierPrice
-                                        )|price }} 
+                                        {{ (order.totalPrice ?? 0)|price }}
                                     </span>
                                 </p>
                             </div>
-
+                            {# le detail d'une seule commande  #}
                             <a
                                 href="{{ path('app_account_order', {
                                     id_order: order.id

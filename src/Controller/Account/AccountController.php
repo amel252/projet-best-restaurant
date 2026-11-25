@@ -75,6 +75,51 @@ final class AccountController extends AbstractController
             'modifyPwd'=> $form->createView()
         ]);
     }
-    
+    /*Route pour afficher les commandes en profile user */ 
+    #[Route('/compte/mes-commandes', name: 'app_account_orders', methods: ['GET'])]
+    public function orders(OrderRepository $orderRepository): Response
+    {
+        $user = $this->getUser();
+
+        if (!$user) {
+            return $this->redirectToRoute('app_login');
+        }
+
+        // Récupération des commandes du client connecté
+        $orders = $orderRepository->findBy(
+            ['user' => $user],
+            ['createdAt' => 'DESC']
+        );
+
+        return $this->render('account/orders.html.twig', [
+            'orders' => $orders,
+        ]);
+    }
+
+    #[Route('/compte/mes-commandes/{id_order}', name: 'app_account_order', methods: ['GET'])]
+    public function orderDetails(
+        int $id_order,
+        OrderRepository $orderRepository
+    ): Response {
+        $user = $this->getUser();
+
+        if (!$user) {
+            return $this->redirectToRoute('app_login');
+        }
+
+        // On récupère uniquement une commande appartenant au client connecté
+        $order = $orderRepository->findOneBy([
+            'id' => $id_order,
+            'user' => $user,
+        ]);
+
+        if (!$order) {
+            throw $this->createNotFoundException('Commande introuvable.');
+        }
+
+        return $this->render('account/order_details.html.twig', [
+            'order' => $order,
+        ]);
+    }
 
 }
