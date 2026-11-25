@@ -5,44 +5,41 @@ namespace App\Controller;
 use App\Entity\Menu;
 use App\Entity\Order;
 use App\Form\OrderType;
-
+use App\Service\DeliveryDistanceService;
 use Doctrine\ORM\EntityManagerInterface;
-use Symfony\Bundle\FrameworkBundle\Controller\AbstractController; 
-
+use Symfony\Bundle\FrameworkBundle\Controller\AbstractController;
+use Symfony\Component\Form\FormError;
+use Symfony\Component\HttpFoundation\Request;
 use Symfony\Component\HttpFoundation\Response;
 use Symfony\Component\Routing\Attribute\Route;
 use Symfony\Component\Security\Http\Attribute\IsGranted;
-use Symfony\Component\HttpFoundation\Request;
-use Symfony\Component\Form\FormError;
-
 
 #[IsGranted('IS_AUTHENTICATED_FULLY')]
 final class OrderController extends AbstractController
 {
-    /*1ere étape : on récup le menu choisi par user puis affiche le form de prestation */ 
-    #[Route('/compte/commande/{id}', name: 'app_order',  methods: ['GET', 'POST'])]
-    public function index(Menu $menu , Request $request ,EntityManagerInterface $entityManager): Response
-    {
-        /*Récup le user connecté */ 
+    #[Route('/compte/commande/{id}', name: 'app_order', methods: ['GET', 'POST'])]
+    public function index(
+        Menu $menu,
+        Request $request,
+        EntityManagerInterface $entityManager,
+        DeliveryDistanceService $distanceService
+    ): Response {
+        // Utilisateur connecté
         $user = $this->getUser();
-        /*Récup la 1ere l'adresse lors de register  */ 
+
+        // Première adresse enregistrée
         $address = $user->getAddresses()->first() ?: null;
-        /*Création une commande en memoire , pas encore en BD*/
-        $order= new Order();
-        //Associer la commande avec le user connecté 
+
+        // Création de la commande en mémoire
+        $order = new Order();
         $order->setUser($user);
-        // Associer la commande avec user connecté 
         $order->setMenu($menu);
-        // Enregistrement de la date de création de la commande.
         $order->setCreatedAt(new \DateTime());
-        // État 1 : commande en attente de paiement.
         $order->setState(1);
-        // Nombre de personnes initial : minimum du menu
         $order->setNumberOfPeople($menu->getMinPeople());
 
-        // Création du form à partir de l'entité Order.
+        // Création du formulaire
         $form = $this->createForm(OrderType::class, $order, [
-            // L'adresse enregistrée est proposée automatiquement dans champ deliveryAddress
             'delivery_address' => $address
                 ? $address->getAddress() . "\n"
                     . $address->getPostalCode() . ' '
@@ -51,40 +48,35 @@ final class OrderController extends AbstractController
                 : '',
         ]);
 
-        // Récupération et traitement des données envoyées par le formulaire.
         $form->handleRequest($request);
 
-        // Valeurs du récapitulatif
+        // Valeurs initiales
         $menuSubtotal = 0;
         $discountAmount = 0;
         $deliveryPrice = 5.00;
         $totalPrice = 0;
 
-        // Récupération du nombre de personnes
         $minimumPeople = (int) $menu->getMinPeople();
         $numberOfPeople = (int) $order->getNumberOfPeople();
 
-        // Calcul des prix
+        // Calcul du prix du menu et de la remise
         if ($minimumPeople > 0 && $numberOfPeople >= $minimumPeople) {
-            // Prix par personne
             $pricePerPerson = $menu->getBasePrice() / $minimumPeople;
-            // Sous-total
             $menuSubtotal = $pricePerPerson * $numberOfPeople;
-            // Remise de 10 % à partir de 5 personnes supplémentaires
+
             if ($numberOfPeople >= $minimumPeople + 5) {
                 $discountAmount = $menuSubtotal * 0.10;
             }
-            // Total
+
             $totalPrice = $menuSubtotal
                 - $discountAmount
                 + $deliveryPrice;
         }
 
-        // Traitement du formulaire
         if ($form->isSubmitted()) {
 
             if (!$form->isValid()) {
-                // Le formulaire contient des erreurs : on affiche les erreurs sans enregistrer.
+                // On affiche les erreurs du formulaire.
 
             } elseif ($numberOfPeople < $minimumPeople) {
                 $form->get('numberOfPeople')->addError(
@@ -93,30 +85,73 @@ final class OrderController extends AbstractController
                         . $minimumPeople . '.'
                     )
                 );
-            } elseif ($request->request->has('update_price')) {
-                // Bouton "Mettre à jour le prix",Les montants sont recalculés et affichés.
 
-            } elseif ($request->request->has('proceed_payment')) {
-                // Bouton "Accéder au paiement"
-
-                $order->setDelivery(
-                    // Adresse de livraison
-                    $form->get('deliveryAddress')->getData()
+            } else {
+                // Les deux boutons passent par le même calcul.
+                $deliveryAddress = trim(
+                    (string) $form->get('deliveryAddress')->getData()
                 );
 
-                // Enregistrement des montants
-                $order->setMenuSubtotal(round($menuSubtotal, 2));
-                $order->setDiscountAmount(round($discountAmount, 2));
-                $order->setDeliveryPrice(round($deliveryPrice, 2));
-                $order->setTotalPrice(round($totalPrice, 2));
+                $calculationSucceeded = false;
 
-                // Enregistrement en base de données
-                $entityManager->persist($order);
-                $entityManager->flush();
+                try {
+                    // Vérification de la commune de livraison
+                    $isBordeaux = $distanceService->isInBordeauxCommune(
+                        $deliveryAddress
+                    );
 
-                // Redirection vers la suite du parcours de paiement
-                // À remplacer par ta route Stripe/PayPal lorsqu'elle sera prête.
-                return $this->redirectToRoute('app_order');
+                    // Hors Bordeaux : calcul de la distance routière
+                    if (!$isBordeaux) {
+                        $distance = $distanceService->getDistanceInKm(
+                            $deliveryAddress
+                        );
+
+                        $deliveryPrice = 5.00 + ($distance * 0.59);
+                    } else {
+                        $deliveryPrice = 5.00;
+                    }
+
+                    $totalPrice = $menuSubtotal
+                        - $discountAmount
+                        + $deliveryPrice;
+
+                    $calculationSucceeded = true;
+
+                } catch (\Throwable $exception) {
+                    $form->get('deliveryAddress')->addError(
+                        new FormError(
+                            'Impossible de calculer les frais de livraison. '
+                            . 'Vérifiez votre adresse.'
+                        )
+                    );
+                }
+
+                // Bouton : Mettre à jour le prix
+                if ($request->request->has('update_price')) {
+                    // Aucun enregistrement en base de données.
+                }
+
+                // Bouton : Accéder au paiement
+                elseif (
+                    $request->request->has('proceed_payment')
+                    && $calculationSucceeded
+                ) {
+                    $order->setDelivery($deliveryAddress);
+
+                    $order->setMenuSubtotal(round($menuSubtotal, 2));
+                    $order->setDiscountAmount(round($discountAmount, 2));
+                    $order->setDeliveryPrice(round($deliveryPrice, 2));
+                    $order->setTotalPrice(round($totalPrice, 2));
+
+                    // Enregistrement de la commande
+                    $entityManager->persist($order);
+                    $entityManager->flush();
+
+                    // Redirection vers route de paiement.
+                    return $this->redirectToRoute('app_payment',[
+                        'id_order' => $order->getId()]
+                    );
+                }
             }
         }
 
@@ -134,4 +169,3 @@ final class OrderController extends AbstractController
         ]);
     }
 }
-
