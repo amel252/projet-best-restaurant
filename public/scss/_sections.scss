@@ -22,15 +22,13 @@
 @use './sections/_address_form.scss';
 
 @use './sections/_order.scss';
-@use './sections/_order_summary.scss';
+@use './sections/_orders.scss';
 @use './sections/_order_single.scss';
 
 @use './sections/_category_product.scss';
 @use './sections/_cart.scss';
 
-/*--------------------------------------------------------------
-# Global Sections
---------------------------------------------------------------*/
+/* Global Sections*/
 section,
 .section {
   color: var(--default-color);

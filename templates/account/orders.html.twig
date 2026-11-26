@@ -2,61 +2,52 @@
 {% extends 'base.html.twig' %}
 
 {% block body %}
-<section class="profile-page">
-    <div class="container">
+<section class="orders-page">
+    <div class="orders-container">
 
-        {# EN-TÊTE #}
-        <div class="profile-header">
-            <span class="profile-subtitle">Mon espace personnel</span>
-            <h1>Mes commandes</h1>
-            <p>Retrouvez l'historique de vos commandes.</p>
-        </div>
-
-        {# LISTE DES COMMANDES : UNE SEULE COLONNE #}
-        <div class="profile-card profile-information profile-orders">
-
-            <div class="profile-information-header">
+        {# HISTORIQUE #}
+        <div class="orders-card">
+            <div class="orders-card-header">
                 <h2>Historique de mes commandes</h2>
             </div>
-
             {% if orders is not empty %}
-                <div class="profile-orders-list">
-                    {% for order in orders %}
-                        <article class="profile-order-item">
+                <div class="orders-list">
 
-                            <div class="profile-order-details">
+                    {% for order in orders %}
+                        <article class="orders-item">
+                            <div class="orders-item-content">
                                 <h3>Commande n° {{ order.id }}</h3>
                                 <p>
-                                    <span class="profile-info-label">Menu :</span>
-                                    <span class="profile-info-value">
+                                    <span class="orders-label">Menu :</span>
+                                    <span class="orders-value">
                                         {{ order.menu ? order.menu.title : 'Menu indisponible' }}
                                     </span>
                                 </p>
-
                                 <p>
-                                    <span class="profile-info-label">Date :</span>
-                                    <span class="profile-info-value">
+                                    <span class="orders-label">Date de commande :</span>
+                                    <span class="orders-value">
                                         {{ order.createdAt|date('d/m/Y') }}
                                     </span>
                                 </p>
                                 <p>
-                                    <span class="profile-info-label">Date de prestation :</span>
-                                    <span class="profile-info-value">
-                                        {{ order.prestationDate ? order.prestationDate|date('d/m/Y') : 'Non renseignée' }}
+                                    <span class="orders-label">Date de prestation :</span>
+                                    <span class="orders-value">
+                                        {{ order.prestationDate
+                                            ? order.prestationDate|date('d/m/Y')
+                                            : 'Non renseignée' }}
                                     </span>
                                 </p>
-
                                 <p>
-                                    <span class="profile-info-label">Statut :</span>
-                                    <span class="profile-info-value">
+                                    <span class="orders-label">Statut :</span>
+                                    <span class="orders-value">
                                         {% if order.state == 1 %}
-                                            Accepté
+                                            En attente de paiement
                                         {% elseif order.state == 2 %}
                                             En préparation
                                         {% elseif order.state == 3 %}
                                             En cours de livraison
                                         {% elseif order.state == 4 %}
-                                            Livré
+                                            Livrée
                                         {% elseif order.state == 5 %}
                                             En attente du retour de matériel
                                         {% elseif order.state == 6 %}
@@ -67,73 +58,40 @@
                                     </span>
                                 </p>
                                 <p>
-                                    <span class="profile-info-label">Paiement :</span>
-                                    <span class="profile-info-value">
-                                        {% if order.state >= 2 %}
-                                            Payé
-                                        {% else %}
-                                            Non payé
-                                        {% endif %}
-                                        {# {% if paymentStatuses[order.id] is defined and paymentStatuses[order.id] == 'paid' %}
-                                            Payé
-                                        {% elseif paymentStatuses[order.id] is defined and paymentStatuses[order.id] == 'unpaid' %}
-                                            Non payé
-                                        {% else %}
-                                            En attente de confirmation
-                                        {% endif %} #}
-                                    </span>
-                                </p>
-                                <p>
-                                    <span class="profile-info-label">Prix du menu :</span>
-                                    <span class="profile-info-value">
-                                        {{ (order.menuSubtotal ?? 0)|price }}
-                                    </span>
-                                </p>
-                                <p>
-                                    <span class="profile-info-label">Remise :</span>
-                                    <span class="profile-info-value">
-                                        -{{ (order.discountAmount ?? 0)|price }}
-                                    </span>
-                                </p>
-                                <p>
-                                    <span class="profile-info-label">Livraison :</span>
-                                    <span class="profile-info-value">
-                                        {{ (order.deliveryPrice ?? 0)|price }}
-                                    </span>
-                                </p>
-                                <p>
-                                    <span class="profile-info-label">Prix total :</span>
-                                    <span class="profile-info-value">
+                                    <span class="orders-label">Total :</span>
+                                    <span class="orders-value orders-total">
                                         {{ (order.totalPrice ?? 0)|price }}
                                     </span>
                                 </p>
                             </div>
-                            {# le detail d'une seule commande  #}
-                            <a
-                                href="{{ path('app_account_order', {
-                                    id_order: order.id
-                                }) }}"
-                                class="profile-menu-link profile-order-link"
-                            >
-                                <i class="bi bi-eye"></i>
-                                <span>Voir le détail</span>
-                            </a>
-
+                            {# LIEN VERS LE DÉTAIL #}
+                            <div class="orders-item-action">
+                                <a
+                                    href="{{ path('app_account_order', {
+                                        id_order: order.id
+                                    }) }}"
+                                    class="orders-detail-link"
+                                >
+                                    <i class="bi bi-eye"></i>
+                                    <span>Voir le détail</span>
+                                </a>
+                            </div>
                         </article>
                     {% endfor %}
                 </div>
             {% else %}
-                <p class="profile-orders-empty">
-                    Vous n'avez pas encore passé de commande.
-                </p>
+                <div class="orders-empty">
+                    <p>Vous n'avez pas encore passé de commande.</p>
+                </div>
             {% endif %}
-
+            
             {# RETOUR AU PROFIL #}
-            <a href="{{ path('app_profile') }}"
-            class="profile-menu-link profile-orders-back">
-                <i class="bi bi-arrow-left"></i>
-                <span>Retour à mon profil</span>
-            </a>
+            <div class="orders-footer">
+                <a href="{{ path('app_profile') }}" class="orders-back-link">
+                    <i class="bi bi-arrow-left"></i>
+                    <span>Retour à mon profil</span>
+                </a>
+            </div>
         </div>
     </div>
 </section>
