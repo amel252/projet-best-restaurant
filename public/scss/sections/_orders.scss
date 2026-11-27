@@ -1,4 +1,7 @@
-/* PAGE HISTORIQUE DES COMMANDES */
+/* =========================================
+   PAGE HISTORIQUE DES COMMANDES
+========================================= */
+
 .orders-page {
     width: 100%;
     box-sizing: border-box;
@@ -12,7 +15,10 @@
     margin: 0 auto;
 }
 
-/* GRAND BLOC */
+/* =========================================
+   GRAND BLOC
+========================================= */
+
 .orders-card {
     width: 100%;
     padding: 30px;
@@ -23,7 +29,10 @@
     box-shadow: 0 5px 25px rgba(0, 0, 0, 0.10);
 }
 
-/* TITRE HISTORIQUE */
+/* =========================================
+   TITRE HISTORIQUE
+========================================= */
+
 .orders-card-header {
     margin-bottom: 25px;
     padding-bottom: 15px;
@@ -37,14 +46,20 @@
     margin: 0;
 }
 
-/* LISTE */
+/* =========================================
+   LISTE DES COMMANDES
+========================================= */
+
 .orders-list {
     display: flex;
     flex-direction: column;
     gap: 18px;
 }
 
-/* CARTE COMMANDE */
+/* =========================================
+   CARTE COMMANDE
+========================================= */
+
 .orders-item {
     display: flex;
     justify-content: space-between;
@@ -57,15 +72,17 @@
     border: 1px solid #bda98f;
     border-radius: 10px;
     box-shadow: 0 2px 8px rgba(72, 30, 30, 0.04);
-    transition: box-shadow 0.2s ease,
-        transform 0.2s ease;
+    transition: box-shadow 0.2s ease, transform 0.2s ease;
 }
 
 .orders-item:hover {
     box-shadow: 0 4px 14px rgba(72, 30, 30, 0.08);
 }
 
-/* INFORMATIONS */
+/* =========================================
+   INFORMATIONS DE LA COMMANDE
+========================================= */
+
 .orders-item-content {
     display: flex;
     flex-direction: column;
@@ -104,27 +121,54 @@
     font-weight: 700;
 }
 
-/* BOUTON VOIR LE DÉTAIL */
+/* =========================================
+   ZONE DES BOUTONS
+========================================= */
+
 .orders-item-action {
+    display: flex;
+    flex-direction: column;
+    align-items: stretch;
+    gap: 10px;
     flex-shrink: 0;
 }
 
-.orders-detail-link {
+.orders-item-action form {
+    margin: 0;
+}
+
+/* Style commun aux boutons et liens */
+
+.orders-item-action a,
+.orders-item-action button {
     display: inline-flex;
     justify-content: center;
     align-items: center;
     gap: 8px;
+    min-width: 155px;
     padding: 12px 18px;
-    color: #ffffff;
-    background-color: var(--accent-color);
-    border: none;
+    box-sizing: border-box;
     border-radius: 7px;
-    text-decoration: none;
+    font-family: inherit;
     font-size: 14px;
     font-weight: 600;
+    text-align: center;
+    text-decoration: none;
+    cursor: pointer;
     transition: transform 0.2s ease,
         opacity 0.2s ease,
+        background-color 0.2s ease,
         box-shadow 0.2s ease;
+}
+
+/* =========================================
+   BOUTON VOIR LE DÉTAIL
+========================================= */
+
+.orders-detail-link {
+    color: #ffffff;
+    background-color: var(--accent-color);
+    border: 1px solid transparent;
 }
 
 .orders-detail-link:hover {
@@ -134,7 +178,45 @@
     box-shadow: 0 3px 8px rgba(72, 30, 30, 0.12);
 }
 
-/* AUCUNE COMMANDE */
+/* =========================================
+   BOUTON MODIFIER
+========================================= */
+
+.orders-edit-link {
+    color: rgb(72, 30, 30);
+    background-color: #f5f0e8;
+    border: 1px solid #bda98f;
+}
+
+.orders-edit-link:hover {
+    color: rgb(72, 30, 30);
+    background-color: #eee5d9;
+    transform: translateY(-1px);
+    box-shadow: 0 3px 8px rgba(72, 30, 30, 0.08);
+}
+
+/* =========================================
+   BOUTON ANNULER
+========================================= */
+
+.orders-cancel-link {
+    width: 100%;
+    color: rgb(72, 30, 30);
+    background-color: #fffdf8;
+    border: 1px solid #bda98f;
+}
+
+.orders-cancel-link:hover {
+    color: rgb(72, 30, 30);
+    background-color: #f5f0e8;
+    transform: translateY(-1px);
+    box-shadow: 0 3px 8px rgba(72, 30, 30, 0.08);
+}
+
+/* =========================================
+   AUCUNE COMMANDE
+========================================= */
+
 .orders-empty {
     padding: 25px 10px;
     text-align: center;
@@ -142,7 +224,9 @@
     font-size: 15px;
 }
 
-/* PIED DE PAGE */
+/* =========================================
+   PIED DE PAGE
+========================================= */
 
 .orders-footer {
     margin-top: 25px;
@@ -158,8 +242,7 @@
     font-size: 14px;
     font-weight: 600;
     text-decoration: none;
-    transition: color 0.2s ease,
-        transform 0.2s ease;
+    transition: color 0.2s ease, transform 0.2s ease;
 }
 
 .orders-back-link:hover {
@@ -167,9 +250,12 @@
     transform: translateX(-2px);
 }
 
-/* RESPONSIVE TABLETTE */
+/* =========================================
+   RESPONSIVE TABLETTE
+========================================= */
 
 @media (max-width: 767px) {
+
     .orders-page {
         padding: 25px 18px;
     }
@@ -183,35 +269,23 @@
         padding: 18px;
     }
 
-    .orders-header h1 {
-        font-size: 26px;
-    }
-
     .orders-card-header h2 {
         font-size: 20px;
     }
 }
 
-/* RESPONSIVE MOBILE */
+/* =========================================
+   RESPONSIVE MOBILE
+========================================= */
+
 @media (max-width: 575px) {
+
     .orders-page {
         padding: 18px 12px;
     }
 
     .orders-container {
         width: 100%;
-    }
-
-    .orders-header {
-        margin-bottom: 22px;
-    }
-
-    .orders-header h1 {
-        font-size: 23px;
-    }
-
-    .orders-header p {
-        font-size: 14px;
     }
 
     .orders-card {
@@ -254,10 +328,11 @@
         width: 100%;
     }
 
-    .orders-detail-link {
+    .orders-item-action a,
+    .orders-item-action button {
         width: 100%;
+        min-width: 0;
         padding: 12px;
-        box-sizing: border-box;
     }
 
     .orders-footer {

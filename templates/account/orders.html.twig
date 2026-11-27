@@ -66,6 +66,7 @@
                             </div>
                             {# LIEN VERS LE DÉTAIL #}
                             <div class="orders-item-action">
+                                {# VOIR LE DÉTAIL #}
                                 <a
                                     href="{{ path('app_account_order', {
                                         id_order: order.id
@@ -75,6 +76,26 @@
                                     <i class="bi bi-eye"></i>
                                     <span>Voir le détail</span>
                                 </a>
+                                {# <a href="{{ path('app_account_order_edit', {id_order: order.id}) }}"
+                                class="orders-edit-link"
+                                > #}
+                                <a class="orders-edit-link">
+                                    <i class="bi bi-pencil-square"></i>
+                                    <span>Modifier</span>
+                                </a>
+                                <form 
+                                {# action="{{ path('app_account_order_cancel', {id_order: order.id}) }}" #}
+                                    method="post"
+                                    onsubmit="return confirm('Voulez-vous vraiment annuler cette commande ?');"
+                                >
+                                    <input type="hidden" name="_token"
+                                        value="{{ csrf_token('cancel_order_' ~ order.id) }}">
+
+                                    <button type="submit" class="orders-cancel-link">
+                                        <i class="bi bi-trash3"></i>
+                                        <span>Annuler</span>
+                                    </button>
+                                </form>
                             </div>
                         </article>
                     {% endfor %}
