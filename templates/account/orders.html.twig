@@ -4,115 +4,136 @@
 {% block body %}
 <section class="orders-page">
     <div class="orders-container">
-
-        {# HISTORIQUE #}
         <div class="orders-card">
             <div class="orders-card-header">
-                <h2>Historique de mes commandes</h2>
+                <h2>Mes commandes</h2>
             </div>
             {% if orders is not empty %}
-                <div class="orders-list">
+                <div class="orders-table-wrapper">
+                    <table class="orders-table">
+                        <thead>
+                            <tr>
+                                <th>N° commande</th>
+                                <th>Menu</th>
+                                <th>Date de commande</th>
+                                <th>Date de prestation</th>
+                                <th>Statut</th>
+                                <th>Total</th>
+                                <th>Actions</th>
+                            </tr>
+                        </thead>
 
-                    {% for order in orders %}
-                        <article class="orders-item">
-                            <div class="orders-item-content">
-                                <h3>Commande n° {{ order.id }}</h3>
-                                <p>
-                                    <span class="orders-label">Menu :</span>
-                                    <span class="orders-value">
+                        <tbody>
+                            {% for order in orders %}
+                                <tr>
+                                    <td class="orders-number">
+                                        #{{ order.id }}
+                                    </td>
+
+                                    <td class="orders-menu">
                                         {{ order.menu ? order.menu.title : 'Menu indisponible' }}
-                                    </span>
-                                </p>
-                                <p>
-                                    <span class="orders-label">Date de commande :</span>
-                                    <span class="orders-value">
+                                    </td>
+
+                                    <td>
                                         {{ order.createdAt|date('d/m/Y') }}
-                                    </span>
-                                </p>
-                                <p>
-                                    <span class="orders-label">Date de prestation :</span>
-                                    <span class="orders-value">
+                                    </td>
+
+                                    <td>
                                         {{ order.prestationDate
                                             ? order.prestationDate|date('d/m/Y')
                                             : 'Non renseignée' }}
-                                    </span>
-                                </p>
-                                <p>
-                                    <span class="orders-label">Statut :</span>
-                                    <span class="orders-value">
-                                        {% if order.state == 1 %}
-                                            En attente de paiement
-                                        {% elseif order.state == 2 %}
-                                            En préparation
-                                        {% elseif order.state == 3 %}
-                                            En cours de livraison
-                                        {% elseif order.state == 4 %}
-                                            Livrée
-                                        {% elseif order.state == 5 %}
-                                            En attente du retour de matériel
-                                        {% elseif order.state == 6 %}
-                                            Terminée
-                                        {% else %}
-                                            Statut inconnu
-                                        {% endif %}
-                                    </span>
-                                </p>
-                                <p>
-                                    <span class="orders-label">Total :</span>
-                                    <span class="orders-value orders-total">
-                                        {{ (order.totalPrice ?? 0)|price }}
-                                    </span>
-                                </p>
-                            </div>
-                            {# LIEN VERS LE DÉTAIL #}
-                            <div class="orders-item-action">
-                                {# VOIR LE DÉTAIL #}
-                                <a
-                                    href="{{ path('app_account_order', {
-                                        id_order: order.id
-                                    }) }}"
-                                    class="orders-detail-link"
-                                >
-                                    <i class="bi bi-eye"></i>
-                                    <span>Voir le détail</span>
-                                </a>
-                                {# <a href="{{ path('app_account_order_edit', {id_order: order.id}) }}"
-                                class="orders-edit-link"
-                                > #}
-                                <a class="orders-edit-link">
-                                    <i class="bi bi-pencil-square"></i>
-                                    <span>Modifier</span>
-                                </a>
-                                <form 
-                                {# action="{{ path('app_account_order_cancel', {id_order: order.id}) }}" #}
-                                    method="post"
-                                    onsubmit="return confirm('Voulez-vous vraiment annuler cette commande ?');"
-                                >
-                                    <input type="hidden" name="_token"
-                                        value="{{ csrf_token('cancel_order_' ~ order.id) }}">
+                                    </td>
 
-                                    <button type="submit" class="orders-cancel-link">
-                                        <i class="bi bi-trash3"></i>
-                                        <span>Annuler</span>
-                                    </button>
-                                </form>
-                            </div>
-                        </article>
-                    {% endfor %}
+                                    <td>
+                                        {% if order.state == 1 %}
+                                            <span class="orders-status status-pending">
+                                                En attente de paiement
+                                            </span>
+                                        {% elseif order.state == 2 %}
+                                            <span class="orders-status status-preparing">
+                                                En préparation
+                                            </span>
+                                        {% elseif order.state == 3 %}
+                                            <span class="orders-status status-delivery">
+                                                En cours de livraison
+                                            </span>
+                                        {% elseif order.state == 4 %}
+                                            <span class="orders-status status-delivered">
+                                                Livrée
+                                            </span>
+                                        {% elseif order.state == 5 %}
+                                            <span class="orders-status status-return">
+                                                Retour matériel
+                                            </span>
+                                        {% elseif order.state == 6 %}
+                                            <span class="orders-status status-completed">
+                                                Terminée
+                                            </span>
+                                        {% else %}
+                                            <span class="orders-status status-unknown">
+                                                Statut inconnu
+                                            </span>
+                                        {% endif %}
+                                    </td>
+
+                                    <td class="orders-total">
+                                        {{ (order.totalPrice ?? 0)|price }}
+                                    </td>
+
+                                    <td>
+                                        <div class="orders-table-actions">
+
+                                            <a
+                                                href="{{ path('app_account_order', {
+                                                    id_order: order.id
+                                                }) }}"
+                                                class="orders-detail-link"
+                                                title="Voir le détail"
+                                            >
+                                                <i class="bi bi-eye"></i>
+                                            </a>
+
+                                            {# Modification à activer plus tard #}
+                                            <a
+                                                class="orders-edit-link"
+                                                title="Modifier"
+                                            >
+                                                <i class="bi bi-pencil-square"></i>
+                                            </a>
+
+                                            {# Annulation à activer lorsque la route sera disponible #}
+                                            <button
+                                                type="button"
+                                                class="orders-cancel-link"
+                                                title="Annuler"
+                                                disabled
+                                            >
+                                                <i class="bi bi-trash3"></i>
+                                            </button>
+
+                                        </div>
+                                    </td>
+                                </tr>
+                            {% endfor %}
+                        </tbody>
+                    </table>
                 </div>
+
             {% else %}
+
                 <div class="orders-empty">
                     <p>Vous n'avez pas encore passé de commande.</p>
                 </div>
+
             {% endif %}
-            
+
             {# RETOUR AU PROFIL #}
             <div class="orders-footer">
                 <a href="{{ path('app_profile') }}" class="orders-back-link">
-                    <i class="bi bi-arrow-left"></i>
                     <span>Retour à mon profil</span>
                 </a>
             </div>
+
         </div>
     </div>
 </section>

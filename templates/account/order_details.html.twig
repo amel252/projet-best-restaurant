@@ -1,0 +1,199 @@
+{% extends 'base.html.twig' %}
+{% block body %}
+<section class="order-page order-invoice-page">
+    <div class="order-invoice-container">
+        <div class="order-invoice-card">
+            {# SUIVI DE LA COMMANDE #}
+            <div class="order-invoice-section">
+                <h3>Suivi de la commande</h3>
+                <div class="order-invoice-status">
+                    <span>Statut actuel :</span>
+                    <strong>
+                        {% if order.state == 1 %}
+                            En attente de paiement
+                        {% elseif order.state == 2 %}
+                            En préparation
+                        {% elseif order.state == 3 %}
+                            En cours de livraison
+                        {% elseif order.state == 4 %}
+                            Livrée
+                        {% elseif order.state == 5 %}
+                            En attente du retour de matériel
+                        {% elseif order.state == 6 %}
+                            Terminée
+                        {% else %}
+                            Statut inconnu
+                        {% endif %}
+                    </strong>
+                </div>
+                <p class="order-invoice-history">
+                    <strong>Historique :</strong>
+                    Aucun historique disponible.
+                </p>
+            </div>
+            {# COORDONNÉES CLIENT #}
+        <div class="order-invoice-section">
+            <div class="order-invoice-number">
+                <span>Facture n° : </span>
+                <strong>{{ order.id }}</strong>
+            </div>
+            <div class="order-invoice-customer">
+                <div class="order-invoice-customer-row">
+                    <p>
+                        <strong>Client :</strong>
+                        {{ order.user.firstName }} {{ order.user.lastName }}
+                    </p>
+                    <p>
+                        <strong>Téléphone :</strong>
+                        {{ order.user.gsm }}
+                    </p>
+                </div>
+                <div class="order-invoice-customer-row">
+                    <p>
+                        <strong>Email :</strong>
+                        {{ order.user.email }}
+                    </p>
+                    <p>
+                        <strong>Adresse :</strong>
+                        {{ order.delivery|nl2br }}
+                    </p>
+                </div>
+            </div>
+
+        </div>
+        {# INFORMATIONS DE PAIEMENT #}
+        <div class="order-invoice-section">
+
+            <h3>Informations de paiement</h3>
+
+            <div class="order-invoice-info-grid">
+
+                <p>
+                    <span>Date de commande</span>
+                    <strong>{{ order.createdAt|date('d/m/Y') }}</strong>
+                </p>
+
+                <p>
+                    <span>Moyen de paiement</span>
+                    <strong>
+                        {% if order.paymentMethod == 'stripe' %}
+                            Carte bancaire (Stripe)
+                        {% else %}
+                            {{ order.paymentMethod|default('Non renseigné')|capitalize }}
+                        {% endif %}
+                    </strong>
+                </p>
+
+                <p>
+                    <span>Statut du paiement</span>
+                    <strong>
+                        {% if order.paymentMethod == 'stripe' and order.state >= 2 %}
+                            Paiement confirmé
+                        {% elseif order.state == 1 %}
+                            En attente de paiement
+                        {% else %}
+                            À vérifier
+                        {% endif %}
+                    </strong>
+                </p>
+
+                {% if order.stripeSessionId %}
+                    <p class="order-invoice-reference">
+                        <span>Référence de session Stripe</span>
+                        <strong>{{ order.stripeSessionId }}</strong>
+                    </p>
+                {% endif %}
+
+            </div>
+
+        </div>
+
+            {# DÉTAIL DE LA COMMANDE #}
+            <div class="order-invoice-section">
+                <h3>Détail de la commande</h3>
+
+                <div class="order-invoice-table-wrapper">
+                    <table class="order-invoice-table">
+                        <thead>
+                            <tr>
+                                <th>Article</th>
+                                <th>Prix</th>
+                                <th>Quantité</th>
+                                <th>Total</th>
+                            </tr>
+                        </thead>
+
+                        <tbody>
+                            <tr>
+                                <td>
+                                    {{ order.menu ? order.menu.title : 'Menu indisponible' }}
+                                </td>
+
+                                <td>
+                                    {% if order.numberOfPeople and order.numberOfPeople > 0 %}
+                                        {{ ((order.menuSubtotal ?? 0) / order.numberOfPeople)|price }}
+                                    {% else %}
+                                        -
+                                    {% endif %}
+                                </td>
+
+                                <td>{{ order.numberOfPeople }} personnes</td>
+
+                                <td>
+                                    {{ (order.menuSubtotal ?? 0)|price }}
+                                </td>
+                            </tr>
+                        </tbody>
+                    </table>
+                </div>
+            </div>
+
+            {# RÉCAPITULATIF FINANCIER #}
+            <div class="order-invoice-total-section">
+                <div class="order-invoice-totals">
+
+                    <p>
+                        <span>Sous-total</span>
+                        <strong>{{ (order.menuSubtotal ?? 0)|price }}</strong>
+                    </p>
+
+                    <p>
+                        <span>Remise</span>
+                        <strong>-{{ (order.discountAmount ?? 0)|price }}</strong>
+                    </p>
+
+                    <p>
+                        <span>Livraison</span>
+                        <strong>{{ (order.deliveryPrice ?? 0)|price }}</strong>
+                    </p>
+
+                    <div class="order-invoice-grand-total">
+                        <span>Total payé</span>
+                        <strong>{{ (order.totalPrice ?? 0)|price }}</strong>
+                    </div>
+
+                </div>
+            </div>
+
+            {# BOUTONS #}
+            <div class="order-invoice-actions">
+
+                <button type="button"
+                        class="order-invoice-print"
+                        onclick="window.print()">
+                    <i class="bi bi-printer"></i>
+                    Imprimer la facture
+                </button>
+
+                <a href="{{ path('app_account_orders') }}"
+                   class="order-invoice-return">
+                    Retour à mes commandes
+                </a>
+
+            </div>
+
+        </div>
+    </div>
+</section>
+
+{% endblock %}
