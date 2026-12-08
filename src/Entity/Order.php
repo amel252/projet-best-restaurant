@@ -3,6 +3,8 @@
 namespace App\Entity;
 
 use App\Repository\OrderRepository;
+use Doctrine\Common\Collections\ArrayCollection;
+use Doctrine\Common\Collections\Collection;
 use Doctrine\DBAL\Types\Types;
 use Doctrine\ORM\Mapping as ORM;
 
@@ -60,6 +62,17 @@ class Order
 
     #[ORM\Column(length: 20, nullable: true)]
     private ?string $paymentMethod = null;
+
+    /**
+     * @var Collection<int, OrderStatusHistory>
+     */
+    #[ORM\OneToMany(targetEntity: OrderStatusHistory::class, mappedBy: 'commande')]
+    private Collection $orderStatusHistories;
+
+    public function __construct()
+    {
+        $this->orderStatusHistories = new ArrayCollection();
+    }
    
     public function getId(): ?int
     {
@@ -230,6 +243,24 @@ class Order
     public function setStripeSessionId(?string $stripe_session_id): static
     {
         $this->stripe_session_id = $stripe_session_id;
+        return $this;
+    }
+
+    /**
+     * @return Collection<int, OrderStatusHistory>
+     */
+    public function getOrderStatusHistories(): Collection
+    {
+        return $this->orderStatusHistories;
+    }
+
+    public function addOrderStatusHistory(OrderStatusHistory $orderStatusHistory): static
+    {
+        if (!$this->orderStatusHistories->contains($orderStatusHistory)) {
+            $this->orderStatusHistories->add($orderStatusHistory);
+            $orderStatusHistory->setCommande($this);
+        }
+
         return $this;
     }
 }
