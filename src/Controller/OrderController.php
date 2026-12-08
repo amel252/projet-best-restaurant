@@ -35,7 +35,7 @@ final class OrderController extends AbstractController
         $order->setUser($user);
         $order->setMenu($menu);
         $order->setCreatedAt(new \DateTime());
-        $order->setState(1);
+        $order->setState(0);
         $order->setNumberOfPeople($menu->getMinPeople());
 
         // Création du formulaire

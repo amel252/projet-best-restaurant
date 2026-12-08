@@ -8,6 +8,7 @@
             <div class="orders-card-header">
                 <h2>Mes commandes</h2>
             </div>
+
             {% if orders is not empty %}
                 <div class="orders-table-wrapper">
                     <table class="orders-table">
@@ -47,25 +48,29 @@
                                     <td>
                                         {% if order.state == 1 %}
                                             <span class="orders-status status-pending">
-                                                En attente de paiement
+                                                En attente de validation
                                             </span>
                                         {% elseif order.state == 2 %}
                                             <span class="orders-status status-preparing">
-                                                En préparation
+                                                Accepté
                                             </span>
                                         {% elseif order.state == 3 %}
+                                            <span class="orders-status status-preparing">
+                                                En préparation
+                                            </span>
+                                        {% elseif order.state == 4 %}
                                             <span class="orders-status status-delivery">
                                                 En cours de livraison
                                             </span>
-                                        {% elseif order.state == 4 %}
+                                        {% elseif order.state == 5 %}
                                             <span class="orders-status status-delivered">
                                                 Livrée
                                             </span>
-                                        {% elseif order.state == 5 %}
-                                            <span class="orders-status status-return">
-                                                Retour matériel
-                                            </span>
                                         {% elseif order.state == 6 %}
+                                            <span class="orders-status status-return">
+                                                En attente du retour de matériel
+                                            </span>
+                                        {% elseif order.state == 7 %}
                                             <span class="orders-status status-completed">
                                                 Terminée
                                             </span>
@@ -75,7 +80,6 @@
                                             </span>
                                         {% endif %}
                                     </td>
-
                                     <td class="orders-total">
                                         {{ (order.totalPrice ?? 0)|price }}
                                     </td>
@@ -83,6 +87,7 @@
                                     <td>
                                         <div class="orders-table-actions">
 
+                                            {# Voir le détail #}
                                             <a
                                                 href="{{ path('app_account_order', {
                                                     id_order: order.id
@@ -93,23 +98,25 @@
                                                 <i class="bi bi-eye"></i>
                                             </a>
 
-                                            {# Modification à activer plus tard #}
-                                            <a
-                                                class="orders-edit-link"
-                                                title="Modifier"
-                                            >
-                                                <i class="bi bi-pencil-square"></i>
-                                            </a>
+                                            {# Modifier et annuler avant acceptation #}
+                                            {% if order.state == 1 %}
+                                                <a
+                                                    class="orders-edit-link"
+                                                    title="Modifier"
+                                                >
+                                                    <i class="bi bi-pencil-square"></i>
+                                                </a>
 
-                                            {# Annulation à activer lorsque la route sera disponible #}
-                                            <button
-                                                type="button"
-                                                class="orders-cancel-link"
-                                                title="Annuler"
-                                                disabled
-                                            >
-                                                <i class="bi bi-trash3"></i>
-                                            </button>
+                                                <button
+                                                    type="button"
+                                                    class="orders-cancel-link"
+                                                    title="Annuler"
+                                                    disabled
+                                                >
+                                                    <i class="bi bi-trash3"></i>
+                                                </button>
+
+                                            {% endif %}
 
                                         </div>
                                     </td>

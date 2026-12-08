@@ -5,69 +5,69 @@
         <div class="order-invoice-card">
             {# SUIVI DE LA COMMANDE #}
             <div class="order-invoice-section">
-                <h3>Suivi de la commande</h3>
-                <div class="order-invoice-status">
-                    <span>Statut actuel :</span>
-                    <strong>
-                        {% if order.state == 1 %}
-                            En attente de paiement
-                        {% elseif order.state == 2 %}
-                            En préparation
-                        {% elseif order.state == 3 %}
-                            En cours de livraison
-                        {% elseif order.state == 4 %}
-                            Livrée
-                        {% elseif order.state == 5 %}
-                            En attente du retour de matériel
-                        {% elseif order.state == 6 %}
-                            Terminée
+                {% if order.state >= 2 %}
+                    <h3>Suivi de la commande</h3>
+                    <div class="order-invoice-status">
+                        <span>Statut actuel :</span>
+                        <strong>
+                            {% if order.state == 2 %}
+                                Accepté
+                            {% elseif order.state == 3 %}
+                                En préparation
+                            {% elseif order.state == 4 %}
+                                En cours de livraison
+                            {% elseif order.state == 5 %}
+                                Livrée
+                            {% elseif order.state == 6 %}
+                                En attente du retour de matériel
+                            {% elseif order.state == 7 %}
+                                Terminée
+                            {% else %}
+                                Statut inconnu
+                            {% endif %}
+                        </strong>
+                    </div>
+                    <div class="order-invoice-history">
+                        <h4>Historique des changements de statut</h4>
+                        {% set statusLabels = {
+                            1: 'En attente de validation',
+                            2: 'Accepté',
+                            3: 'En préparation',
+                            4: 'En cours de livraison',
+                            5: 'Livré',
+                            6: 'En attente du retour de matériel',
+                            7: 'Terminée'
+                        } %}
+                        {% if order.orderStatusHistories is not empty %}
+                            <ul>
+                                {% for history in order.orderStatusHistories %}
+                                    <li>
+                                        <strong>
+                                            {{ statusLabels[history.oldState]|default('Statut inconnu') }}
+                                        </strong>
+                                        →
+                                        <strong>
+                                            {{ statusLabels[history.newState]|default('Statut inconnu') }}
+                                        </strong>
+                                        <br>
+                                        <small>
+                                            Le {{ history.changedAt|date('d/m/Y à H:i') }}
+                                            par
+                                            {{ history.changedBy ? history.changedBy.firstName ~ ' ' ~ history.changedBy.lastName : 'Utilisateur inconnu' }}
+                                        </small>
+                                    </li>
+                                {% endfor %}
+                            </ul>
                         {% else %}
-                            Statut inconnu
+                            <p>Aucun changement de statut enregistré.</p>
                         {% endif %}
-                    </strong>
-                </div>
-                <div class="order-invoice-history">
-                    <h4>Historique des changements de statut</h4>
-                    {% if order.orderStatusHistories is not empty %}
-                        <ul>
-                            {% for history in order.orderStatusHistories %}
-                                <li>
-                                    <strong>
-                                        {% if history.oldState == 1 %}Accepté
-                                        {% elseif history.oldState == 2 %}En préparation
-                                        {% elseif history.oldState == 3 %}En cours de livraison
-                                        {% elseif history.oldState == 4 %}Livré
-                                        {% elseif history.oldState == 5 %}En attente du retour de matériel
-                                        {% elseif history.oldState == 6 %}Terminée
-                                        {% else %}Statut inconnu
-                                        {% endif %}
-                                    </strong>
-                                    →
-                                    <strong>
-                                        {% if history.newState == 1 %}Accepté
-                                        {% elseif history.newState == 2 %}En préparation
-                                        {% elseif history.newState == 3 %}En cours de livraison
-                                        {% elseif history.newState == 4 %}Livré
-                                        {% elseif history.newState == 5 %}En attente du retour de matériel
-                                        {% elseif history.newState == 6 %}Terminée
-                                        {% else %}Statut inconnu
-                                        {% endif %}
-                                    </strong>
-
-                                    <br>
-
-                                    <small>
-                                        Le {{ history.changedAt|date('d/m/Y à H:i') }}
-                                        par
-                                        {{ history.changedBy ? history.changedBy.firstName ~ ' ' ~ history.changedBy.lastName : 'Utilisateur inconnu' }}
-                                    </small>
-                                </li>
-                            {% endfor %}
-                        </ul>
-                    {% else %}
-                        <p>Aucun changement de statut enregistré.</p>
-                    {% endif %}
-                </div>
+                    </div>
+                {% else %}
+                <h3>Suivi de la commande</h3>
+                <p>
+                    Votre paiement est confirmé. Votre commande est en attente de validation par notre équipe.
+                </p>  
+                {% endif %}
             </div>
             {# COORDONNÉES CLIENT #}
         <div class="order-invoice-section">
@@ -114,7 +114,7 @@
                 <p>
                     <span>Moyen de paiement</span>
                     <strong>
-                        {% if order.paymentMethod == 'stripe' %}
+                        {% if order.paymentMethod == 'stripe' and order.state >= 1 %}
                             Carte bancaire (Stripe)
                         {% else %}
                             {{ order.paymentMethod|default('Non renseigné')|capitalize }}
@@ -125,10 +125,8 @@
                 <p>
                     <span>Statut du paiement</span>
                     <strong>
-                        {% if order.paymentMethod == 'stripe' and order.state >= 2 %}
+                        {% if order.paymentMethod == 'stripe' and order.state >= 1 %}
                             Paiement confirmé
-                        {% elseif order.state == 1 %}
-                            En attente de paiement
                         {% else %}
                             À vérifier
                         {% endif %}

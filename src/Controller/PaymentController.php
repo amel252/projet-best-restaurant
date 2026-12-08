@@ -42,7 +42,7 @@ final class PaymentController extends AbstractController
         }
 
         // Vérification de l'état de la commande
-        if ($order->getState() !== 1) {
+        if ($order->getState() !== 0) {
             throw new BadRequestHttpException(
                 'Cette commande ne peut plus être payée.'
             );
@@ -124,8 +124,8 @@ final class PaymentController extends AbstractController
         }
 
         // Mise à jour de la commande après paiement confirmé
-        if ($order->getState() === 1) {
-            $order->setState(2);
+        if ($order->getState() === 0) {
+            $order->setState(1);
             $entityManager->flush();
         }
 
