@@ -1,476 +1,3 @@
-// /* PAGE DÉTAIL COMMANDE - FACTURE */
-
-// .order-invoice-page {
-//     width: 100%;
-//     box-sizing: border-box;
-//     background-color: var(--background-color);
-//     padding: 30px 20px;
-//     color: #6f6257;
-// }
-
-// .order-invoice-container {
-//     display: block;
-//     width: 100%;
-//     max-width: 1100px;
-//     margin: 0 auto;
-// }
-
-// /* GRAND BLOC EXTÉRIEUR */
-
-// .order-invoice-card {
-//     display: block;
-//     width: 100%;
-//     padding: 30px;
-//     box-sizing: border-box;
-//     background: #fffdf8;
-//     border: 2px solid #bda98f;
-//     border-radius: 14px;
-//     box-shadow: 0 5px 25px rgba(0, 0, 0, 0.10);
-// }
-
-// /* SECTIONS */
-
-// .order-invoice-section {
-//     display: block;
-//     width: 100%;
-//     padding: 18px;
-//     margin-bottom: 16px;
-//     box-sizing: border-box;
-//     background-color: #fffdf8;
-//     border: 1px solid #bda98f;
-//     border-radius: 10px;
-//     box-shadow: 0 2px 8px rgba(72, 30, 30, 0.04);
-// }
-
-// .order-invoice-section h3 {
-//     color: rgb(72, 30, 30);
-//     font-size: 20px;
-//     font-weight: 600;
-//     margin: 0 0 20px;
-// }
-
-// /* NUMÉRO DE FACTURE */
-
-// .order-invoice-number {
-//     display: flex;
-//     justify-content: flex-start;
-//     align-items: center;
-//     gap: 10px;
-//     margin-bottom: 18px;
-//     text-align: left;
-// }
-
-// .order-invoice-number span {
-//     color: #6f6257;
-//     font-size: 14px;
-// }
-
-// .order-invoice-number strong {
-//     color: rgb(72, 30, 30);
-//     font-size: 17px;
-//     font-weight: 700;
-// }
-
-// /* SUIVI DE LA COMMANDE */
-
-// .order-invoice-status {
-//     display: inline-flex;
-//     align-items: center;
-//     flex-wrap: wrap;
-//     gap: 10px;
-//     padding: 8px 14px;
-//     color: rgb(72, 30, 30);
-//     background-color: #f5f0e8;
-//     border: 1px solid #bda98f;
-//     border-radius: 7px;
-//     font-size: 14px;
-// }
-
-// .order-invoice-status span {
-//     color: #6f6257;
-// }
-
-// .order-invoice-status strong {
-//     color: rgb(72, 30, 30);
-//     font-weight: 600;
-// }
-
-// .order-invoice-history {
-//     color: #6f6257;
-//     font-size: 14px;
-//     line-height: 1.6;
-//     margin: 15px 0 0;
-// }
-
-// .order-invoice-history strong {
-//     color: rgb(72, 30, 30);
-// }
-
-// /* COORDONNÉES CLIENT */
-
-// .order-invoice-customer {
-//     width: 100%;
-//     color: #6f6257;
-//     font-size: 14px;
-//     line-height: 1.7;
-// }
-
-// .order-invoice-customer>p {
-//     margin: 4px 0;
-// }
-
-// .order-invoice-customer strong {
-//     color: rgb(72, 30, 30);
-// }
-
-// /* DEUX ÉLÉMENTS PAR LIGNE */
-
-// .order-invoice-customer-row {
-//     display: grid;
-//     grid-template-columns: repeat(2, minmax(0, 1fr));
-//     gap: 20px;
-//     width: 100%;
-//     margin-bottom: 12px;
-// }
-
-// .order-invoice-customer-row p {
-//     color: #6f6257;
-//     font-size: 14px;
-//     line-height: 1.6;
-//     margin: 0;
-//     overflow-wrap: anywhere;
-// }
-
-// .order-invoice-customer-row strong {
-//     color: rgb(72, 30, 30);
-// }
-
-// /* INFORMATIONS DE PAIEMENT */
-
-// .order-invoice-info-grid {
-//     display: grid;
-//     grid-template-columns: repeat(2, minmax(0, 1fr));
-//     gap: 20px;
-//     width: 100%;
-// }
-
-// .order-invoice-info-grid p {
-//     display: flex;
-//     flex-direction: column;
-//     gap: 6px;
-//     margin: 0;
-//     min-width: 0;
-// }
-
-// .order-invoice-info-grid span {
-//     color: #6f6257;
-//     font-size: 14px;
-// }
-
-// .order-invoice-info-grid strong {
-//     color: rgb(72, 30, 30);
-//     font-size: 14px;
-//     font-weight: 600;
-//     overflow-wrap: anywhere;
-// }
-
-// /* TABLEAU DES ARTICLES */
-
-// .order-invoice-table-wrapper {
-//     display: block;
-//     width: 100%;
-//     overflow-x: auto;
-// }
-
-// .order-invoice-table {
-//     width: 100%;
-//     border-collapse: collapse;
-// }
-
-// .order-invoice-table th,
-// .order-invoice-table td {
-//     padding: 14px 12px;
-//     text-align: left;
-//     border-bottom: 1px solid #d8c8b5;
-//     font-size: 14px;
-// }
-
-// .order-invoice-table th {
-//     color: rgb(72, 30, 30);
-//     background-color: #f5f0e8;
-//     font-weight: 600;
-// }
-
-// .order-invoice-table td {
-//     color: #6f6257;
-// }
-
-// .order-invoice-table th:last-child,
-// .order-invoice-table td:last-child {
-//     text-align: right;
-// }
-
-// /* RÉCAPITULATIF FINANCIER */
-
-// .order-invoice-total-section {
-//     display: flex;
-//     justify-content: flex-end;
-//     width: 100%;
-//     margin-top: 20px;
-// }
-
-// .order-invoice-totals {
-//     width: 100%;
-//     max-width: 650px;
-//     padding: 18px;
-//     box-sizing: border-box;
-//     background-color: #f8f3eb;
-//     border: 1px solid #e2d5c5;
-//     border-radius: 8px;
-// }
-
-// .order-invoice-totals>p {
-//     display: flex;
-//     justify-content: space-between;
-//     align-items: center;
-//     gap: 15px;
-//     padding: 10px 0;
-//     margin: 0;
-//     color: #6f6257;
-//     font-size: 14px;
-//     border-bottom: 1px solid #d8c8b5;
-// }
-
-// .order-invoice-totals strong {
-//     color: rgb(72, 30, 30);
-//     font-weight: 600;
-//     text-align: right;
-//     white-space: nowrap;
-// }
-
-// /* TOTAL FINAL */
-
-// .order-invoice-grand-total {
-//     display: flex;
-//     justify-content: space-between;
-//     align-items: center;
-//     gap: 15px;
-//     margin-top: 10px;
-//     padding-top: 15px;
-//     color: rgb(72, 30, 30);
-//     font-size: 17px;
-//     font-weight: 700;
-// }
-
-// .order-invoice-grand-total strong {
-//     color: rgb(72, 30, 30);
-//     font-size: 20px;
-// }
-
-// /* BOUTONS */
-
-// .order-invoice-actions {
-//     display: flex;
-//     justify-content: flex-start;
-//     align-items: center;
-//     flex-wrap: wrap;
-//     gap: 15px;
-//     margin-top: 25px;
-// }
-
-// /* BOUTON IMPRIMER */
-
-// .order-invoice-print {
-//     display: inline-flex;
-//     justify-content: center;
-//     align-items: center;
-//     gap: 8px;
-//     padding: 13px 20px;
-//     box-sizing: border-box;
-//     color: #fff;
-//     background-color: var(--accent-color);
-//     border: 1px solid var(--accent-color);
-//     border-radius: 7px;
-//     font-size: 14px;
-//     font-weight: 600;
-//     cursor: pointer;
-//     transition: all 0.2s ease;
-// }
-
-// .order-invoice-print:hover {
-//     color: #fff;
-//     opacity: 0.9;
-//     transform: translateY(-1px);
-// }
-
-// /* BOUTON RETOUR */
-
-// .order-invoice-return {
-//     display: inline-flex;
-//     justify-content: center;
-//     align-items: center;
-//     padding: 13px 20px;
-//     box-sizing: border-box;
-//     color: #fff;
-//     background-color: var(--accent-color);
-//     border: 1px solid var(--accent-color);
-//     border-radius: 7px;
-//     font-size: 14px;
-//     font-weight: 600;
-//     text-decoration: none;
-//     cursor: pointer;
-//     transition: all 0.2s ease;
-// }
-
-// .order-invoice-return:hover {
-//     color: rgb(72, 30, 30);
-//     background-color: #fffdf8;
-//     border-color: #bda98f;
-//     text-decoration: none;
-//     transform: translateY(-1px);
-// }
-
-// /* RESPONSIVE TABLETTE */
-
-// @media (max-width: 767px) {
-
-//     .order-invoice-page {
-//         padding: 25px 18px;
-//     }
-
-//     .order-invoice-card {
-//         padding: 20px;
-//     }
-
-//     .order-invoice-section {
-//         padding: 20px;
-//     }
-
-//     .order-invoice-customer-row,
-//     .order-invoice-info-grid {
-//         grid-template-columns: 1fr;
-//         gap: 15px;
-//     }
-// }
-
-// /* RESPONSIVE MOBILE */
-
-// @media (max-width: 575px) {
-
-//     .order-invoice-page {
-//         padding: 18px 12px;
-//     }
-
-//     .order-invoice-card {
-//         padding: 12px;
-//         border-radius: 10px;
-//     }
-
-//     .order-invoice-section {
-//         padding: 16px;
-//         margin-bottom: 15px;
-//     }
-
-//     .order-invoice-section h3 {
-//         font-size: 18px;
-//     }
-
-//     .order-invoice-number strong {
-//         font-size: 16px;
-//     }
-
-//     .order-invoice-table {
-//         min-width: 550px;
-//     }
-
-//     .order-invoice-totals {
-//         padding: 14px;
-//     }
-
-//     .order-invoice-actions {
-//         flex-direction: column;
-//         align-items: stretch;
-//     }
-
-//     .order-invoice-print,
-//     .order-invoice-return {
-//         width: 100%;
-//         text-align: center;
-//     }
-
-//     .order-invoice-grand-total {
-//         font-size: 16px;
-//     }
-
-//     .order-invoice-grand-total strong {
-//         font-size: 18px;
-//     }
-// }
-
-// /* =========================================
-//    IMPRESSION DE LA FACTURE
-// ========================================= */
-
-// @media print {
-
-//     @page {
-//         size: A4;
-//         margin: 15mm;
-//     }
-
-//     body {
-//         background: #fff !important;
-//     }
-
-//     header,
-//     footer,
-//     nav,
-//     .order-invoice-actions {
-//         display: none !important;
-//     }
-
-//     .order-invoice-page {
-//         width: 100%;
-//         min-height: auto;
-//         padding: 0 !important;
-//         background: #fff !important;
-//     }
-
-//     .order-invoice-container {
-//         max-width: none;
-//         width: 100%;
-//     }
-
-//     .order-invoice-card {
-//         padding: 0;
-//         border: none;
-//         border-radius: 0;
-//         box-shadow: none;
-//     }
-
-//     .order-invoice-section {
-//         break-inside: avoid;
-//         box-shadow: none;
-//     }
-
-//     .order-invoice-table {
-//         width: 100%;
-//         min-width: 0;
-//     }
-
-//     .order-invoice-table th {
-//         background: #f5f0e8 !important;
-//         -webkit-print-color-adjust: exact;
-//         print-color-adjust: exact;
-//     }
-
-//     .order-invoice-totals {
-//         background: #f8f3eb !important;
-//         -webkit-print-color-adjust: exact;
-//         print-color-adjust: exact;
-//     }
-// }
-
 /* PAGE DÉTAIL COMMANDE - FACTURE */
 
 .order-invoice-page {
@@ -568,15 +95,60 @@
     font-weight: 600;
 }
 
+/* HISTORIQUE DES CHANGEMENTS DE STATUT */
+
 .order-invoice-history {
+    margin-top: 12px;
+    padding: 12px 15px;
     color: #6f6257;
+    background-color: #faf6ef;
+    border: 1px solid #e2d5c5;
+    border-radius: 8px;
     font-size: 13px;
-    line-height: 1.4;
-    margin: 8px 0 0;
+    line-height: 1.5;
+}
+
+.order-invoice-history h4 {
+    margin: 0 0 12px;
+    color: rgb(72, 30, 30);
+    font-size: 15px;
+    font-weight: 600;
+}
+
+.order-invoice-history ul {
+    list-style: none;
+    margin: 0;
+    padding: 0;
+}
+
+.order-invoice-history li {
+    position: relative;
+    margin-bottom: 10px;
+    padding: 10px 12px;
+    background: #fffdf8;
+    border: 1px solid #e2d5c5;
+    border-left: 3px solid #bda98f;
+    border-radius: 6px;
+}
+
+.order-invoice-history li:last-child {
+    margin-bottom: 0;
 }
 
 .order-invoice-history strong {
     color: rgb(72, 30, 30);
+    font-weight: 600;
+}
+
+.order-invoice-history small {
+    display: block;
+    margin-top: 5px;
+    color: #85786c;
+    font-size: 12px;
+}
+
+.order-invoice-history p {
+    margin: 0;
 }
 
 /* COORDONNÉES CLIENT */
@@ -826,6 +398,25 @@
         grid-template-columns: 1fr;
         gap: 8px;
     }
+
+    .order-invoice-history {
+        padding: 10px;
+        font-size: 12px;
+    }
+
+    .order-invoice-history h4 {
+        font-size: 14px;
+    }
+
+    .order-invoice-history li {
+        padding: 9px 10px;
+        overflow-wrap: anywhere;
+    }
+
+    .order-invoice-history small {
+        font-size: 11px;
+    }
+
 }
 
 /* RESPONSIVE MOBILE */
@@ -880,11 +471,21 @@
     .order-invoice-grand-total strong {
         font-size: 16px;
     }
+
+    .order-invoice-history {
+        padding: 8px;
+    }
+
+    .order-invoice-history h4 {
+        font-size: 13px;
+    }
+
+    .order-invoice-history li {
+        padding: 8px;
+    }
 }
 
-/* =========================================
-   IMPRESSION DE LA FACTURE
-========================================= */
+/* IMPRESSION DE LA FACTURE*/
 
 @media print {
 
@@ -952,9 +553,9 @@
         font-size: 11px !important;
     }
 
+    /* Masquer l'historique lors de l'impression */
     .order-invoice-history {
-        font-size: 11px !important;
-        margin-top: 5px !important;
+        display: none !important;
     }
 
     .order-invoice-customer-row {

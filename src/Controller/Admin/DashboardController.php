@@ -12,7 +12,6 @@ use Symfony\Component\Security\Http\Attribute\IsGranted;
 use App\Entity\User;
 use App\Entity\Category;
 use App\Entity\Order;
-use App\Entity\Carrier;
 use App\Entity\Allergen;
 use App\Entity\OpeningHour;
 use App\Entity\SiteInformation;
@@ -71,7 +70,7 @@ class DashboardController extends AbstractDashboardController
             
         
     ]); 
-        yield MenuItem::linkToRoute('Transporteurs', 'fas fa-truck', 'admin_carrier_index');
+        
         yield MenuItem::linkToRoute('Commandes', 'fas fa-sort', 'admin_order_index');
         yield MenuItem::linkToRoute('Allergènes', 'fas fa-leaf', 'admin_allergen_index');
     

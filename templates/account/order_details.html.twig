@@ -26,10 +26,48 @@
                         {% endif %}
                     </strong>
                 </div>
-                <p class="order-invoice-history">
-                    <strong>Historique :</strong>
-                    Aucun historique disponible.
-                </p>
+                <div class="order-invoice-history">
+                    <h4>Historique des changements de statut</h4>
+                    {% if order.orderStatusHistories is not empty %}
+                        <ul>
+                            {% for history in order.orderStatusHistories %}
+                                <li>
+                                    <strong>
+                                        {% if history.oldState == 1 %}Accepté
+                                        {% elseif history.oldState == 2 %}En préparation
+                                        {% elseif history.oldState == 3 %}En cours de livraison
+                                        {% elseif history.oldState == 4 %}Livré
+                                        {% elseif history.oldState == 5 %}En attente du retour de matériel
+                                        {% elseif history.oldState == 6 %}Terminée
+                                        {% else %}Statut inconnu
+                                        {% endif %}
+                                    </strong>
+                                    →
+                                    <strong>
+                                        {% if history.newState == 1 %}Accepté
+                                        {% elseif history.newState == 2 %}En préparation
+                                        {% elseif history.newState == 3 %}En cours de livraison
+                                        {% elseif history.newState == 4 %}Livré
+                                        {% elseif history.newState == 5 %}En attente du retour de matériel
+                                        {% elseif history.newState == 6 %}Terminée
+                                        {% else %}Statut inconnu
+                                        {% endif %}
+                                    </strong>
+
+                                    <br>
+
+                                    <small>
+                                        Le {{ history.changedAt|date('d/m/Y à H:i') }}
+                                        par
+                                        {{ history.changedBy ? history.changedBy.firstName ~ ' ' ~ history.changedBy.lastName : 'Utilisateur inconnu' }}
+                                    </small>
+                                </li>
+                            {% endfor %}
+                        </ul>
+                    {% else %}
+                        <p>Aucun changement de statut enregistré.</p>
+                    {% endif %}
+                </div>
             </div>
             {# COORDONNÉES CLIENT #}
         <div class="order-invoice-section">

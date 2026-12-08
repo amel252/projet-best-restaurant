@@ -6496,15 +6496,59 @@ section.menus-page nav.menu-pagination a.pagination-arrow {
   font-weight: 600;
 }
 
+/* HISTORIQUE DES CHANGEMENTS DE STATUT */
 .order-invoice-history {
+  margin-top: 12px;
+  padding: 12px 15px;
   color: #6f6257;
+  background-color: #faf6ef;
+  border: 1px solid #e2d5c5;
+  border-radius: 8px;
   font-size: 13px;
-  line-height: 1.4;
-  margin: 8px 0 0;
+  line-height: 1.5;
+}
+
+.order-invoice-history h4 {
+  margin: 0 0 12px;
+  color: rgb(72, 30, 30);
+  font-size: 15px;
+  font-weight: 600;
+}
+
+.order-invoice-history ul {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+}
+
+.order-invoice-history li {
+  position: relative;
+  margin-bottom: 10px;
+  padding: 10px 12px;
+  background: #fffdf8;
+  border: 1px solid #e2d5c5;
+  border-left: 3px solid #bda98f;
+  border-radius: 6px;
+}
+
+.order-invoice-history li:last-child {
+  margin-bottom: 0;
 }
 
 .order-invoice-history strong {
   color: rgb(72, 30, 30);
+  font-weight: 600;
+}
+
+.order-invoice-history small {
+  display: block;
+  margin-top: 5px;
+  color: #85786c;
+  font-size: 12px;
+}
+
+.order-invoice-history p {
+  margin: 0;
 }
 
 /* COORDONNÉES CLIENT */
@@ -6740,6 +6784,20 @@ section.menus-page nav.menu-pagination a.pagination-arrow {
     grid-template-columns: 1fr;
     gap: 8px;
   }
+  .order-invoice-history {
+    padding: 10px;
+    font-size: 12px;
+  }
+  .order-invoice-history h4 {
+    font-size: 14px;
+  }
+  .order-invoice-history li {
+    padding: 9px 10px;
+    overflow-wrap: anywhere;
+  }
+  .order-invoice-history small {
+    font-size: 11px;
+  }
 }
 /* RESPONSIVE MOBILE */
 @media (max-width: 575px) {
@@ -6781,10 +6839,17 @@ section.menus-page nav.menu-pagination a.pagination-arrow {
   .order-invoice-grand-total strong {
     font-size: 16px;
   }
+  .order-invoice-history {
+    padding: 8px;
+  }
+  .order-invoice-history h4 {
+    font-size: 13px;
+  }
+  .order-invoice-history li {
+    padding: 8px;
+  }
 }
-/* =========================================
-   IMPRESSION DE LA FACTURE
-========================================= */
+/* IMPRESSION DE LA FACTURE*/
 @media print {
   @page {
     size: A4 portrait;
@@ -6840,9 +6905,9 @@ section.menus-page nav.menu-pagination a.pagination-arrow {
     padding: 4px 8px !important;
     font-size: 11px !important;
   }
+  /* Masquer l'historique lors de l'impression */
   .order-invoice-history {
-    font-size: 11px !important;
-    margin-top: 5px !important;
+    display: none !important;
   }
   .order-invoice-customer-row {
     gap: 8px !important;

@@ -18,9 +18,13 @@ use EasyCorp\Bundle\EasyAdminBundle\Field\ChoiceField;
 use EasyCorp\Bundle\EasyAdminBundle\Field\DateField;
 use EasyCorp\Bundle\EasyAdminBundle\Field\IdField;
 use EasyCorp\Bundle\EasyAdminBundle\Field\NumberField;
-use EasyCorp\Bundle\EasyAdminBundle\Field\TextField;
+// use EasyCorp\Bundle\EasyAdminBundle\Field\TextField;
 
 use EasyCorp\Bundle\EasyAdminBundle\Attribute\AdminRoute;
+
+use App\Entity\OrderStatusHistory;
+use App\Entity\User;
+use Doctrine\ORM\EntityManagerInterface;
 
 
 class OrderCrudController extends AbstractCrudController
@@ -104,11 +108,47 @@ class OrderCrudController extends AbstractCrudController
                     ->renderAsBadges(),
                 AssociationField::new('user')
                     ->setLabel('Utilisateur'), 
-                TextField::new('carrierName')
-                    ->setLabel('Transporteur'), 
                 NumberField::new('totalTva') ->setLabel('Total TVA') ->setNumDecimals(2),
                 NumberField::new('totalTtc') ->setLabel('Total TTC') ->setNumDecimals(2), 
             ];
     }
+    public function updateEntity(
+    EntityManagerInterface $entityManager,
+    object $entityInstance
+): void {
+    if (!$entityInstance instanceof Order) {
+        parent::updateEntity($entityManager, $entityInstance);
+        return;
+    }
+
+    // Récupère les anciennes données de la commande
+    $originalData = $entityManager
+        ->getUnitOfWork()
+        ->getOriginalEntityData($entityInstance);
+
+    $oldState = $originalData['state'] ?? null;
+    $newState = $entityInstance->getState();
+
+    // On enregistre uniquement si le statut a changé
+    if ($oldState !== null && $oldState !== $newState) {
+        $history = new OrderStatusHistory();
+
+        $history->setOldState($oldState);
+        $history->setNewState($newState);
+        $history->setChangedAt(new \DateTimeImmutable());
+        $history->setCommande($entityInstance);
+
+        $user = $this->getUser();
+
+        if ($user instanceof User) {
+            $history->setChangedBy($user);
+        }
+
+        $entityManager->persist($history);
+    }
+
+    // Enregistre la commande et son historique
+    parent::updateEntity($entityManager, $entityInstance);
+}
     
 }
