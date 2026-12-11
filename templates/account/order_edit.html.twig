@@ -1,0 +1,107 @@
+{# {% extends 'base.html.twig' %}
+{% block body %}
+
+<section class="order-page order-edit-page">
+
+    <div class="order-edit-container">
+        <div class="order-edit-card">
+            <div class="order-edit-header">
+                <h1>Modifier ma commande</h1>
+                <p>
+                    Commande n°{{ order.id }}
+                </p>
+                <p>
+                    Modifiez les informations de votre commande avant sa validation par notre équipe.
+                </p>
+            </div>
+
+            <div class="order-edit-form">
+                {{ form_start(editForm) }}
+                    {{ form_errors(editForm) }}
+                    {{ form_widget(editForm) }}
+                    <div class="order-edit-actions">
+                        <button type="submit" class="order-edit-submit">
+                            Enregistrer les modifications
+                        </button>
+
+                        <a href="{{ path('app_account_order', {'id_order': order.id}) }}"
+                           class="order-edit-return">
+                            Retour à ma commande
+                        </a>
+
+                    </div>
+
+                {{ form_end(editForm) }}
+
+            </div>
+
+        </div>
+
+    </div>
+
+</section>
+
+{% endblock %} #}
+
+{% extends 'base.html.twig' %}
+
+{% block title %}Modifier ma commande{% endblock %}
+
+{% block body %}
+
+<section class="order-edit-page">
+    <div class="order-edit-container">
+
+        <div class="order-edit-card">
+
+            <div class="order-edit-section">
+                <h3>Modifier ma commande</h3>
+
+                <div class="order-edit-number">
+                    <span>Commande n° :</span>
+                    <strong>{{ order.id }}</strong>
+                </div>
+
+                <p>
+                    Vous pouvez modifier les informations de votre commande
+                    avant sa validation par notre équipe.
+                </p>
+            </div>
+
+            <div class="order-edit-section order-edit-form">
+                <h3>Informations de la commande</h3>
+
+                {{ form_start(editForm) }}
+                
+                    {{ form_errors(editForm) }}
+
+                    <div class="order-edit-fields-grid">
+                        {% for field in editForm %}
+                            {% if field.vars.name != '_token' %}
+                                <div class="order-edit-field order-edit-field-{{ field.vars.name }}">
+                                    {{ form_label(field) }}
+                                    {{ form_widget(field, {'attr': {'class': 'order-edit-input'}}) }}
+                                    {{ form_errors(field) }}
+                                </div>
+                            {% endif %}
+                        {% endfor %}
+                    </div>
+                    
+                    <div class="order-edit-actions">
+                        <button type="submit" class="order-edit-submit">
+                            Enregistrer les modifications
+                        </button>
+
+                        <a href="{{ path('app_account_order', {'id_order': order.id}) }}"
+                           class="order-edit-return">
+                            Retour à ma commande
+                        </a>
+                    </div>
+                    {{ form_end(editForm) }}
+            </div>
+
+        </div>
+    </div>
+</section>
+
+{% endblock %}

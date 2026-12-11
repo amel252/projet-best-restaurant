@@ -19,10 +19,14 @@ use App\Entity\Address;
 use App\Repository\AddressRepository;
 use App\Form\AddressUserType;
 
-
 use Stripe\Stripe;
 use Stripe\Checkout\Session;
 use App\Repository\OrderRepository;
+
+use App\Entity\Order;
+use App\Form\OrderType;
+use App\Service\DeliveryDistanceService;
+use Symfony\Component\Form\FormError;
 
 
 
@@ -96,6 +100,7 @@ final class AccountController extends AbstractController
         ]);
     }
 
+    /*Route pour afficher une commande speciale  */ 
     #[Route('/compte/mes-commandes/{id_order}', name: 'app_account_order', methods: ['GET'])]
     public function orderDetails(
         int $id_order,
@@ -121,5 +126,131 @@ final class AccountController extends AbstractController
             'order' => $order,
         ]);
     }
+
+    /*Route pour modifier commande*/ 
+    #[Route('/compte/mes-commandes/{id_order}/modifier', name: 'app_account_order_edit', methods: ['GET', 'POST'])]
+    public function editOrder(
+        int $id_order,
+        Request $request,
+        OrderRepository $orderRepository,
+        DeliveryDistanceService $distanceService
+    ): Response {
+        // Récup la commande du client connecté 
+        $order = $orderRepository->findOneBy([
+            'id' => $id_order,
+            'user' => $this->getUser(),
+        ]);
+        // Vérif si commande existe 
+        if (!$order) {
+            throw $this->createNotFoundException('Commande introuvable.');
+        }
+        // Verif que commande peut etre modifié 
+        if ($order->getState() !== 1) {
+            throw $this->createAccessDeniedException(
+                'Cette commande ne peut plus être modifiée.'
+            );
+        }
+        // Récup le menu de la commande 
+        $menu = $order->getMenu();
+        if (!$menu) {
+        throw $this->createNotFoundException('Menu introuvable.');
+        }
+        
+        $minimumPeople = (int) $menu->getMinPeople();
+
+        // Sauvegarder les anciennes valeurs de la commande
+        $oldNumberOfPeople = $order->getNumberOfPeople();
+        $oldPrestationDate = $order->getPrestationDate();
+        $oldPrestationTime = $order->getPrestationTime();
+        //  Créer le form  de modif avec infos actuelles 
+        $form = $this->createForm(OrderType::class, $order, [
+            'is_edit' => true,
+            'delivery_address' => $order->getDelivery(),
+        ]);
+
+        $form->handleRequest($request);
+
+        // Vérif si form est valide 
+        if ($form->isSubmitted() && $form->isValid()) {
+            $numberOfPeople = (int) $order->getNumberOfPeople();
+            // num min de personnes 
+            if ($numberOfPeople < $minimumPeople) {
+                $this->addFlash(
+                    'danger',
+                    'Le nombre minimum de personnes n\'est pas respecté.'
+                );
+            } else {
+                // Récupérer la nouvelle adresse
+                $deliveryAddress = trim(
+                    (string) $form->get('deliveryAddress')->getData()
+                );
+
+                try {
+                    // Calculer les frais de livraison
+                    $deliveryPrice = 5.00;
+
+                    if (!$distanceService->isInBordeauxCommune($deliveryAddress)) {
+                    $distance = $distanceService->getDistanceInKm($deliveryAddress);
+                    $deliveryPrice = 5.00 + ($distance * 0.59);
+                    }
+
+                    // Calculer le prix du menu
+                    $pricePerPerson = $menu->getBasePrice() / $menu->getMinPeople();;
+                    $menuSubtotal = $pricePerPerson * $numberOfPeople;
+
+                    // Calculer la remise de 10 %
+                    $discountAmount = 0;
+
+                    if ($numberOfPeople >= $minimumPeople + 5) {
+                        $discountAmount = $menuSubtotal * 0.10;
+                    }
+                   
+                     // Calculer le nouveau prix total
+                    $totalPrice = $menuSubtotal - $discountAmount + $deliveryPrice;
+
+                    // Enregistrement temporaire des nouvelles informations
+                    $order->setPendingDelivery($deliveryAddress);
+                    $order->setPendingNumberOfPeople($numberOfPeople);
+                    $order->setPendingPrestationDate($order->getPrestationDate());
+                    $order->setPendingPrestationTime($order->getPrestationTime());
+
+                    $order->setPendingMenuSubtotal(round($menuSubtotal, 2));
+                    $order->setPendingDiscountAmount(round($discountAmount, 2));
+                    $order->setPendingDeliveryPrice(round($deliveryPrice, 2));
+                    $order->setPendingTotalPrice(round($totalPrice, 2));
+
+                    // Restaurer les anciennes informations de la commande
+                    $order->setNumberOfPeople($oldNumberOfPeople);
+                    $order->setPrestationDate($oldPrestationDate);
+                    $order->setPrestationTime($oldPrestationTime);
+                    // Enregistrer les modifications temporaires en base de données
+                    $this->entityManager->flush();
+                    // redirect page order
+                    $this->addFlash('success', 'Votre commande a bien été modifiée.');
+
+                    return $this->redirectToRoute('app_account_order', [
+                        'id_order' => $order->getId()
+]);
+
+                    // retour page detail commande
+                    return $this->redirectToRoute('app_account_order', [
+                        'id_order' => $order->getId(),
+                    ]);
+
+                } catch (\Throwable $exception) {
+                   $this->addFlash(
+                        'danger',
+                        'Impossible de calculer les frais de livraison. Vérifiez votre adresse.'
+                    );
+                }
+            }
+        }
+
+        return $this->render('account/order_edit.html.twig', [
+            'order' => $order,
+            'editForm' => $form->createView(),
+        ]);
+    }
+
 
 }

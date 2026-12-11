@@ -81,7 +81,7 @@
                                         {% endif %}
                                     </td>
                                     <td class="orders-total">
-                                        {{ (order.totalPrice ?? 0)|price }}
+                                        {{ (order.pendingTotalPrice ?? order.totalPrice ?? 0)|price }}
                                     </td>
 
                                     <td>
@@ -98,9 +98,8 @@
                                                 <i class="bi bi-eye"></i>
                                             </a>
 
-                                            {# Modifier et annuler avant acceptation #}
                                             {% if order.state == 1 %}
-                                                <a
+                                                <a href="{{path('app_account_order_edit', {id_order:order.id})}}"
                                                     class="orders-edit-link"
                                                     title="Modifier"
                                                 >

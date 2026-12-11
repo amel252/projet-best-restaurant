@@ -6961,6 +6961,348 @@ section.menus-page nav.menu-pagination a.pagination-arrow {
     print-color-adjust: exact;
   }
 }
+/* ========================================
+   PAGE MODIFICATION COMMANDE
+======================================== */
+.order-edit-page {
+  width: 100%;
+  box-sizing: border-box;
+  background-color: var(--background-color);
+  padding: 22px 20px;
+  color: #6f6257;
+}
+
+.order-edit-container {
+  display: block;
+  width: 100%;
+  max-width: 1100px;
+  margin: 0 auto;
+}
+
+/* ========================================
+   GRAND BLOC EXTÉRIEUR
+======================================== */
+.order-edit-card {
+  display: block;
+  width: 100%;
+  padding: 22px;
+  box-sizing: border-box;
+  background: #fffdf8;
+  border: 2px solid #bda98f;
+  border-radius: 14px;
+  box-shadow: 0 5px 25px rgba(0, 0, 0, 0.1);
+}
+
+/* ========================================
+   SECTIONS
+======================================== */
+.order-edit-section {
+  display: block;
+  width: 100%;
+  padding: 16px 18px;
+  margin-bottom: 12px;
+  box-sizing: border-box;
+  background-color: #fffdf8;
+  border: 1px solid #bda98f;
+  border-radius: 10px;
+  box-shadow: 0 2px 8px rgba(72, 30, 30, 0.04);
+}
+
+.order-edit-section h3 {
+  color: rgb(72, 30, 30);
+  font-size: 18px;
+  font-weight: 600;
+  margin: 0 0 12px;
+}
+
+.order-edit-section p {
+  color: #6f6257;
+  font-size: 13px;
+  line-height: 1.6;
+  margin: 0;
+}
+
+/* ========================================
+   NUMÉRO DE COMMANDE
+======================================== */
+.order-edit-number {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  margin-bottom: 10px;
+}
+
+.order-edit-number span {
+  color: #6f6257;
+  font-size: 13px;
+}
+
+.order-edit-number strong {
+  color: rgb(72, 30, 30);
+  font-size: 16px;
+  font-weight: 700;
+}
+
+/* ========================================
+   FORMULAIRE
+======================================== */
+.order-edit-form form {
+  width: 100%;
+}
+
+/* GRILLE DES CHAMPS : 2 COLONNES */
+.order-edit-fields-grid {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  column-gap: 22px;
+  row-gap: 16px;
+  width: 100%;
+}
+
+/* CONTENEUR DE CHAQUE CHAMP */
+.order-edit-field {
+  display: flex;
+  flex-direction: column;
+  width: 100%;
+  min-width: 0;
+  margin-bottom: 0;
+}
+
+/* LABELS */
+.order-edit-field label {
+  display: block;
+  margin-bottom: 8px;
+  color: rgb(72, 30, 30);
+  font-size: 14px;
+  font-weight: 600;
+}
+
+/* CHAMPS DE SAISIE */
+.order-edit-field .order-edit-input {
+  display: block;
+  width: 100%;
+  min-height: 48px;
+  padding: 12px 15px;
+  box-sizing: border-box;
+  color: #483636;
+  background-color: #fff;
+  border: 1px solid #d8c8b5;
+  border-radius: 9px;
+  font-family: inherit;
+  font-size: 14px;
+  transition: border-color 0.2s ease, box-shadow 0.2s ease, background-color 0.2s ease;
+  box-shadow: 0 2px 6px rgba(72, 30, 30, 0.04);
+}
+
+/* SURVOL */
+.order-edit-field .order-edit-input:hover {
+  border-color: #bda98f;
+}
+
+/* FOCUS */
+.order-edit-field .order-edit-input:focus {
+  color: #483636;
+  background-color: #fffdf8;
+  border-color: var(--accent-color);
+  outline: none;
+  box-shadow: 0 0 0 3px rgba(72, 30, 30, 0.1);
+}
+
+/* PLACEHOLDER */
+.order-edit-field .order-edit-input::placeholder {
+  color: #aa9d91;
+  opacity: 1;
+}
+
+/* LISTES DÉROULANTES */
+.order-edit-field select.order-edit-input {
+  cursor: pointer;
+}
+
+/* ZONES DE TEXTE */
+.order-edit-field textarea.order-edit-input {
+  min-height: 80px;
+  height: 60px;
+  resize: vertical;
+}
+
+/* CHAMPS DATE ET HEURE */
+.order-edit-field input[type=date].order-edit-input,
+.order-edit-field input[type=time].order-edit-input,
+.order-edit-field input[type=datetime-local].order-edit-input {
+  cursor: pointer;
+}
+
+/* AIDE DU FORMULAIRE */
+.order-edit-field .form-text {
+  margin-top: 6px;
+  color: #85786c;
+  font-size: 12px;
+}
+
+/* ERREURS DE VALIDATION */
+.order-edit-field .invalid-feedback,
+.order-edit-field ul {
+  margin-top: 6px;
+  color: #b02a37;
+  font-size: 12px;
+}
+
+.order-edit-field ul {
+  padding-left: 18px;
+}
+
+/* CASES À COCHER */
+.order-edit-field .form-check {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  margin-bottom: 8px;
+}
+
+.order-edit-field .form-check-input {
+  width: 17px;
+  height: 17px;
+  margin: 0;
+  border: 1px solid #bda98f;
+  cursor: pointer;
+}
+
+.order-edit-field .form-check-input:checked {
+  background-color: var(--accent-color);
+  border-color: var(--accent-color);
+}
+
+.order-edit-field .form-check-label {
+  margin: 0;
+  color: #6f6257;
+  font-size: 13px;
+  font-weight: 400;
+  cursor: pointer;
+}
+
+/* ========================================
+   BOUTONS
+======================================== */
+.order-edit-actions {
+  display: flex;
+  justify-content: flex-start;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 12px;
+  margin-top: 20px;
+}
+
+/* BOUTON ENREGISTRER */
+.order-edit-submit {
+  display: inline-flex;
+  justify-content: center;
+  align-items: center;
+  gap: 8px;
+  padding: 11px 17px;
+  box-sizing: border-box;
+  color: #fff;
+  background-color: var(--accent-color);
+  border: 1px solid var(--accent-color);
+  border-radius: 7px;
+  font-size: 13px;
+  font-weight: 600;
+  cursor: pointer;
+  transition: all 0.2s ease;
+}
+
+.order-edit-submit:hover {
+  color: #fff;
+  opacity: 0.9;
+  transform: translateY(-1px);
+}
+
+/* BOUTON RETOUR */
+.order-edit-return {
+  display: inline-flex;
+  justify-content: center;
+  align-items: center;
+  padding: 11px 17px;
+  box-sizing: border-box;
+  color: #fff;
+  background-color: var(--accent-color);
+  border: 1px solid var(--accent-color);
+  border-radius: 7px;
+  font-size: 13px;
+  font-weight: 600;
+  text-decoration: none;
+  cursor: pointer;
+  transition: all 0.2s ease;
+}
+
+.order-edit-return:hover {
+  color: rgb(72, 30, 30);
+  background-color: #fffdf8;
+  border-color: #bda98f;
+  text-decoration: none;
+  transform: translateY(-1px);
+}
+
+/* ========================================
+   RESPONSIVE TABLETTE
+======================================== */
+@media (max-width: 767px) {
+  .order-edit-page {
+    padding: 18px 14px;
+  }
+  .order-edit-card {
+    padding: 15px;
+  }
+  .order-edit-section {
+    padding: 13px;
+  }
+  .order-edit-fields-grid {
+    grid-template-columns: 1fr;
+    row-gap: 15px;
+  }
+  .order-edit-field {
+    margin-bottom: 0;
+  }
+}
+/* ========================================
+   RESPONSIVE MOBILE
+======================================== */
+@media (max-width: 575px) {
+  .order-edit-page {
+    padding: 14px 10px;
+  }
+  .order-edit-card {
+    padding: 10px;
+    border-radius: 10px;
+  }
+  .order-edit-section {
+    padding: 11px;
+    margin-bottom: 9px;
+  }
+  .order-edit-section h3 {
+    font-size: 16px;
+  }
+  .order-edit-number strong {
+    font-size: 15px;
+  }
+  .order-edit-field label {
+    font-size: 13px;
+  }
+  .order-edit-field .order-edit-input {
+    min-height: 45px;
+    padding: 10px 12px;
+    font-size: 13px;
+  }
+  .order-edit-actions {
+    flex-direction: column;
+    align-items: stretch;
+  }
+  .order-edit-submit,
+  .order-edit-return {
+    width: 100%;
+    text-align: center;
+  }
+}
 .category-container {
   padding: 50px 0;
 }

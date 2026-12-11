@@ -14,22 +14,20 @@ use Symfony\Component\OptionsResolver\OptionsResolver;
 use Symfony\Component\Validator\Constraints\NotBlank;
 use Symfony\Component\Validator\Constraints\GreaterThanOrEqual;
 
-
-
 class OrderType extends AbstractType
 {
     public function buildForm(FormBuilderInterface $builder, array $options): void
     {
         $builder
-        // Adresse de prestation
+            // Adresse de livraison
             ->add('deliveryAddress', TextareaType::class, [
-                'label' => ' Adresse de livraison',
+                'label' => 'Adresse de livraison',
                 'mapped' => false,
                 'data' => $options['delivery_address'],
                 'required' => true,
-                'attr'=> [
-                    'placeholder'=> 'Saisissez votre adresse complète',
-                    'rows'=> 3,
+                'attr' => [
+                    'placeholder' => 'Saisissez votre adresse complète',
+                    'rows' => 3,
                 ],
                 'constraints' => [
                     new NotBlank(
@@ -37,11 +35,12 @@ class OrderType extends AbstractType
                     ),
                 ],
             ])
-            //  date de prestation
+
+            // Date de prestation
             ->add('prestationDate', DateType::class, [
                 'label' => 'Date de la prestation',
-                'widget'=> 'single_text',
-                'input'=>'datetime',
+                'widget' => 'single_text',
+                'input' => 'datetime',
                 'required' => true,
                 'constraints' => [
                     new NotBlank(
@@ -49,7 +48,8 @@ class OrderType extends AbstractType
                     ),
                 ],
             ])
-            //  heure souhaité 
+
+            // Heure souhaitée
             ->add('prestationTime', TimeType::class, [
                 'label' => 'Heure souhaitée',
                 'widget' => 'single_text',
@@ -61,7 +61,8 @@ class OrderType extends AbstractType
                     ),
                 ],
             ])
-            // nmbr personnes 
+
+            // Nombre de personnes
             ->add('numberOfPeople', IntegerType::class, [
                 'label' => 'Nombre de personnes',
                 'required' => true,
@@ -74,12 +75,15 @@ class OrderType extends AbstractType
                         message: 'Veuillez indiquer le nombre de personnes.'
                     ),
                     new GreaterThanOrEqual(
-                        value:1,
-                        message: 'Le nombre de personnes doit etre au minimum de 1'
+                        value: 1,
+                        message: 'Le nombre de personnes doit être au minimum de 1.'
                     ),
                 ],
-            ])
-            ->add('paymentMethod', ChoiceType::class, [
+            ]);
+
+        // Moyen de paiement uniquement lors de la création
+        if (!$options['is_edit']) {
+            $builder->add('paymentMethod', ChoiceType::class, [
                 'label' => 'Choisissez votre moyen de paiement',
                 'choices' => [
                     'Carte bancaire (Stripe)' => 'stripe',
@@ -87,8 +91,9 @@ class OrderType extends AbstractType
                 ],
                 'expanded' => true,
                 'multiple' => false,
-                'required' => true
+                'required' => true,
             ]);
+        }
     }
 
     public function configureOptions(OptionsResolver $resolver): void
@@ -97,7 +102,7 @@ class OrderType extends AbstractType
             'data_class' => Order::class,
             'addresses' => [],
             'delivery_address' => '',
+            'is_edit' => false,
         ]);
     }
 }
-

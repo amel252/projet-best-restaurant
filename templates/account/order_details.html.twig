@@ -145,9 +145,9 @@
         </div>
 
             {# DÉTAIL DE LA COMMANDE #}
+            
             <div class="order-invoice-section">
                 <h3>Détail de la commande</h3>
-
                 <div class="order-invoice-table-wrapper">
                     <table class="order-invoice-table">
                         <thead>
@@ -160,24 +160,21 @@
                         </thead>
 
                         <tbody>
+                            {% set numberPeople = order.pendingNumberOfPeople ?? order.numberOfPeople %}
+                            {% set subtotal = order.pendingMenuSubtotal ?? order.menuSubtotal %}
                             <tr>
                                 <td>
                                     {{ order.menu ? order.menu.title : 'Menu indisponible' }}
                                 </td>
-
                                 <td>
-                                    {% if order.numberOfPeople and order.numberOfPeople > 0 %}
-                                        {{ ((order.menuSubtotal ?? 0) / order.numberOfPeople)|price }}
+                                    {% if numberPeople > 0 %}
+                                        {{ (subtotal / numberPeople)|price }}
                                     {% else %}
                                         -
                                     {% endif %}
                                 </td>
-
-                                <td>{{ order.numberOfPeople }} personnes</td>
-
-                                <td>
-                                    {{ (order.menuSubtotal ?? 0)|price }}
-                                </td>
+                                <td>{{ numberPeople }} personnes</td>
+                                <td>{{ (subtotal ?? 0)|price }}</td>
                             </tr>
                         </tbody>
                     </table>
@@ -185,32 +182,38 @@
             </div>
 
             {# RÉCAPITULATIF FINANCIER #}
+            
             <div class="order-invoice-total-section">
+
+                {% set subtotal = order.pendingMenuSubtotal ?? order.menuSubtotal %}
+                {% set discount = order.pendingDiscountAmount ?? order.discountAmount %}
+                {% set delivery = order.pendingDeliveryPrice ?? order.deliveryPrice %}
+                {% set total = order.pendingTotalPrice ?? order.totalPrice %}
+
                 <div class="order-invoice-totals">
 
                     <p>
                         <span>Sous-total</span>
-                        <strong>{{ (order.menuSubtotal ?? 0)|price }}</strong>
+                        <strong>{{ (subtotal ?? 0)|price }}</strong>
                     </p>
 
                     <p>
                         <span>Remise</span>
-                        <strong>-{{ (order.discountAmount ?? 0)|price }}</strong>
+                        <strong>-{{ (discount ?? 0)|price }}</strong>
                     </p>
 
                     <p>
                         <span>Livraison</span>
-                        <strong>{{ (order.deliveryPrice ?? 0)|price }}</strong>
+                        <strong>{{ (delivery ?? 0)|price }}</strong>
                     </p>
 
                     <div class="order-invoice-grand-total">
-                        <span>Total payé</span>
-                        <strong>{{ (order.totalPrice ?? 0)|price }}</strong>
+                        <span>Total à régler</span>
+                        <strong>{{ (total ?? 0)|price }}</strong>
                     </div>
 
                 </div>
             </div>
-
             {# BOUTONS #}
             <div class="order-invoice-actions">
 
