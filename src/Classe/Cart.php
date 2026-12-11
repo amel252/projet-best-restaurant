@@ -1,142 +1,114 @@
 <?php
 
 namespace App\Classe;
+
+use App\Entity\Menu;
 use Symfony\Component\HttpFoundation\RequestStack;
 
-class Cart 
-// la classe va stocker ton panier dans la session de l'utilisateur 
+class Cart
 {
-     //La session est un espace où Symfony peut conserver des infor pendant que l'utilisateur navigue sur le site.
-    //request stack permet d'acceder a la session de l'utilisateur 
-    public function __construct(private RequestStack $requestStack){
-   
-    }
-    // functin qui permet d'ajouter produit en + si existe sinon redirect 
-    public function add($product)
+    public function __construct(private RequestStack $requestStack)
     {
-        //  récup le panier stocké en session 
-        $cart = $this->requestStack->getSession()->get('cart',[]);
-        // on récup l'id du produit
-        $productId = $product->getId();
-        //  vérif si produit existe dans panier avec isset (le contenu)
-        if(isset($cart[$productId])){
-            //si produit existe on augmente la quantité 
-                $cart[$productId]['qty']++;
-        }else{
-            // si produit n'existe pas on On crée donc une nouvelle ligne dans le panier 
-            $cart[$productId]=[
-            //  On stocke  l'objet Product, la quantité
-                'object'=>$product,
-                'qty'=>1
+    }
+
+    // Ajouter un menu au panier
+    public function add(Menu $menu): void
+    {
+        $cart = $this->requestStack->getSession()->get('menu_cart', []);
+        $menuId = $menu->getId();
+
+        if (isset($cart[$menuId])) {
+            $cart[$menuId]['qty']++;
+        } else {
+            $cart[$menuId] = [
+                'object' => $menu,
+                'qty' => 1
             ];
-
         }
-        //  sauvegarde le panier (calcul de tout)
-        $this->requestStack->getSession()->set('cart', $cart);
-    }
-    // function récup panier en cours , Elle sera utilisée par le CartController pour envoyer le panier à Twig.
-    public function getCart()
-    {
-        return $this->requestStack->getSession()->get('cart',[]);
-    }
-    //  function pour supp panier 
-    public function removeCart()
-    {
-        $this->requestStack->getSession()->set('cart',[]);
+        $this->requestStack->getSession()->set('menu_cart', $cart);
     }
 
-    //  function pour diminuer qty panier 
-    public function decreaseCart($id)
+    // Récupérer le panier
+    public function getCart(): array
     {
-        // récup le panier stocké depuis la session
-        $cart = $this->requestStack->getSession()->get('cart',[]);
-        //  si qty est est égal ou + à 1 on diminue à travers l'id
-        if($cart[$id]['qty'] > 1 ) {
-            //  condition true on dimunue 
-            $cart[$id]['qty']= $cart[$id]['qty'] - 1;
-        }else{
-            //  else intervient quand qty est 1 , on supprime le produit
+        return $this->requestStack->getSession()->get('menu_cart', []);
+    }
+
+    // Vider le panier
+    public function removeCart(): void
+    {
+        $this->requestStack->getSession()->set('menu_cart', []);
+    }
+
+    // Diminuer la quantité d'un menu
+    public function decreaseCart(int $id): void
+    {
+        $cart = $this->getCart();
+
+        if (!isset($cart[$id])) {
+            return;
+        }
+
+        if ($cart[$id]['qty'] > 1) {
+            $cart[$id]['qty']--;
+        } else {
             unset($cart[$id]);
         }
-        // sauvegarde le panier (calcul de tout )
-        $this->requestStack->getSession()->set('cart', $cart);
+        $this->requestStack->getSession()->set('menu_cart', $cart);
+    }
 
-    } 
-    //  function pour augmenter qty panier 
-    public function increaseCart($id)
+    // Augmenter la quantité d'un menu
+    public function increaseCart(int $id): void
     {
-        // récup le panier stocké depuis la session
-        $cart = $this->requestStack->getSession()->get('cart',[]);
-        //  si produit existe
-        if($cart[$id]['qty'] ) {
-            //  condition true on dimunue 
-            $cart[$id]['qty']= $cart[$id]['qty'] + 1;
-        }
-        // sauvegarde le panier (calcul de tout )
-        $this->requestStack->getSession()->set('cart', $cart);
+        $cart = $this->getCart();
 
-    } 
-    //  function pour calculer la qty global
-    public function fullQuantity()
-    {
-        // récup le panier stocké en session
-        $cart = $this->requestStack->getSession()->get('cart',[]);
-        // je commence le compteur à 0
-        $quantity= 0;
-        
-         // Je parcours tous les produits du panier
-        foreach($cart as $product){
-            // j'ajoute la qty du produit au total 
-            $quantity += $product['qty'];
+        if (isset($cart[$id])) {
+            $cart[$id]['qty']++;
+            $this->requestStack->getSession()->set('menu_cart', $cart);
         }
-        //  je retourne le total de produits 
+    }
+
+    // Calculer le nombre total de menus
+    public function fullQuantity(): int
+    {
+        $quantity = 0;
+        foreach ($this->getCart() as $menu) {
+            $quantity += $menu['qty'];
+        }
         return $quantity;
     }
 
-    // calculer le prix total du panier.
-    public function getTotalPrice()
+    // Calculer le prix total des menus
+    public function getTotalPrice(): float
     {
-        // récup le panier en session
-        $cart = $this->requestStack->getSession()->get('cart',[]);
-        // je commence le prix total à 0 
-        $price= 0;
-        
-        //  je prends la variable vide de $price et je rajoute le priceAvecTaxe x le nombre de produits
-        foreach ($cart as $product) {
-             // Prix du produit × quantité
-            $price += ($product['object']->getPriceWithTaxe() * $product['qty']);
+        $price = 0;
+        foreach ($this->getCart() as $menu) {
+            $price += $menu['object']->getBasePrice() * $menu['qty'];
         }
-         // Je retourne le prix total
         return $price;
     }
-    // fonction pour la livraison 
-    public function getDeliveryPrice()
+
+    // Calculer les frais de livraison
+    public function getDeliveryPrice(): float
     {
-        // si le prix des articles est - de 50 e la livraison est gratuite
-        if($this->getTotalPrice()>= 50){
+        if ($this->getTotalPrice() >= 50) {
             return 0;
         }
         return 5;
-    
     }
-    //  fonction total final addition prix + livraison
-    public function getTotal()
+    // Calculer le total avec livraison
+    public function getTotal(): float
     {
-        return $this->getTotalPrice()+ $this->getDeliveryPrice();
+        return $this->getTotalPrice() + $this->getDeliveryPrice();
     }
-
-    //  fonction supprimer 1seul produit dans panier
-    public function remove($id)
+    // Supprimer un menu du panier
+    public function remove(int $id): void
     {
-        //  récup le panier
-        $cart = $this->requestStack->getSession()->get('cart',[]);
+        $cart = $this->getCart();
 
-        // vérifier que le produit existe dans le panier 
-        if(isset($cart[$id])){
-            // supprimer completement le produit 
+        if (isset($cart[$id])) {
             unset($cart[$id]);
         }
-        
-        $this->requestStack->getSession()->set('cart',$cart);
+        $this->requestStack->getSession()->set('menu_cart', $cart);
     }
 }

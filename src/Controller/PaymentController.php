@@ -15,6 +15,7 @@ use Symfony\Component\HttpKernel\Exception\BadRequestHttpException;
 #[IsGranted('IS_AUTHENTICATED_FULLY')]
 final class PaymentController extends AbstractController
 {
+    /* Route de paiement initial*/ 
     #[Route('/commande/paiement/{id_order}', name: 'app_payment', methods: ['GET'])]
     public function index(
         int $id_order,
@@ -94,7 +95,7 @@ final class PaymentController extends AbstractController
         // Redirection vers Stripe
         return $this->redirect($checkoutSession->url);
     }
-
+    /*Route paiement bien passé */ 
     #[Route('/commande/merci/{stripe_session_id}', name: 'app_payement_success', methods: ['GET'])]
     public function success(
         string $stripe_session_id,
@@ -132,5 +133,73 @@ final class PaymentController extends AbstractController
         return $this->render('payment/success.html.twig', [
             'order' => $order,
         ]);
+    }
+    /*Route modification paiement -> modif commande */ 
+    #[Route('/commande/paiement/modification/{id_order}', name: 'app_payment_edit', methods: ['GET'])]
+    public function editPayment(
+        int $id_order,
+        OrderRepository $orderRepository,
+        EntityManagerInterface $entityManager
+    ): Response {
+        Stripe::setApiKey($_ENV['STRIPE_SECRET_KEY']);
+
+        // Récupération de la commande du client connecté
+        $order = $orderRepository->findOneBy([
+            'id' => $id_order,
+            'user' => $this->getUser(),
+        ]);
+        if (!$order) {
+            return $this->redirectToRoute('app_home');
+        }
+        // Vérification : seule une commande en attente peut être modifiée
+        if ($order->getState() !== 1) {
+            throw new BadRequestHttpException(
+                'Cette commande ne peut plus être modifiée.'
+            );
+        }
+
+        $menu = $order->getMenu();
+        $totalPrice = $order->getPendingTotalPrice();
+
+        if (!$menu || $totalPrice === null || $totalPrice <= 0) {
+            throw new BadRequestHttpException(
+                'Le nouveau montant de la commande est invalide.'
+            );
+        }
+
+        // Conversion en centimes
+        $amountInCents = (int) round($totalPrice * 100);
+
+        // Création de la nouvelle session Stripe
+        $checkoutSession = Session::create([
+            'payment_method_types' => ['card'],
+            'customer_email' => $this->getUser()->getEmail(),
+            'line_items' => [
+                [
+                    'price_data' => [
+                        'currency' => 'eur',
+                        'unit_amount' => $amountInCents,
+                        'product_data' => [
+                            'name' => 'Modification du menu : ' . $menu->getTitle(),
+                            'description' => sprintf(
+                                '%d personnes - Livraison incluse',
+                                $order->getPendingNumberOfPeople()
+                            ),
+                        ],
+                    ],
+                    'quantity' => 1,
+                ],
+            ],
+            'mode' => 'payment',
+            'success_url' => rtrim($_ENV['DOMAIN'], '/')
+                . '/commande/modification/merci/{CHECKOUT_SESSION_ID}',
+            'cancel_url' => rtrim($_ENV['DOMAIN'], '/')
+                . '/compte/mes-commandes/' . $order->getId(),
+        ]);
+
+        // Enregistrement de la nouvelle session sans écraser l'ancienne
+        $order->setPendingStripeSessionId($checkoutSession->id);
+        $entityManager->flush();
+        return $this->redirect($checkoutSession->url);
     }
 }

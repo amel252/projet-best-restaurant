@@ -60,6 +60,37 @@ class Order
     #[ORM\Column(type: Types::TEXT, nullable: true)]
     private ?string $stripe_session_id = null;
 
+    /*Stripe temporaire*/
+    // Informations temporaires pour la modification de commande
+
+    #[ORM\Column(type: Types::TEXT, nullable: true)]
+    private ?string $pendingStripeSessionId = null;
+
+    #[ORM\Column(type: Types::TEXT, nullable: true)]
+    private ?string $pendingDelivery = null;
+
+    #[ORM\Column(nullable: true)]
+    private ?int $pendingNumberOfPeople = null;
+
+    #[ORM\Column(type: Types::DATE_MUTABLE, nullable: true)]
+    private ?\DateTime $pendingPrestationDate = null;
+
+    #[ORM\Column(type: Types::TIME_MUTABLE, nullable: true)]
+    private ?\DateTime $pendingPrestationTime = null;
+
+    #[ORM\Column(nullable: true)]
+    private ?float $pendingMenuSubtotal = null;
+
+    #[ORM\Column(nullable: true)]
+    private ?float $pendingDiscountAmount = null;
+
+    #[ORM\Column(nullable: true)]
+    private ?float $pendingDeliveryPrice = null;
+
+    #[ORM\Column(nullable: true)]
+    private ?float $pendingTotalPrice = null;
+    
+    /**/ 
     #[ORM\Column(length: 20, nullable: true)]
     private ?string $paymentMethod = null;
 
@@ -263,6 +294,120 @@ class Order
 
         return $this;
     }
+    /** Nouvelle session Stripe temporaire **/ 
 
-    
+    public function getPendingStripeSessionId(): ?string
+    {
+        return $this->pendingStripeSessionId;
+    }
+
+    public function setPendingStripeSessionId(?string $pendingStripeSessionId): static
+    {
+        $this->pendingStripeSessionId = $pendingStripeSessionId;
+        return $this;
+    }
+
+    // Nouvelle adresse temporaire
+
+    public function getPendingDelivery(): ?string
+    {
+        return $this->pendingDelivery;
+    }
+
+    public function setPendingDelivery(?string $pendingDelivery): static
+    {
+        $this->pendingDelivery = $pendingDelivery;
+        return $this;
+    }
+
+    // Nouveau nombre de personnes
+
+    public function getPendingNumberOfPeople(): ?int
+    {
+        return $this->pendingNumberOfPeople;
+    }
+
+    public function setPendingNumberOfPeople(?int $pendingNumberOfPeople): static
+    {
+        $this->pendingNumberOfPeople = $pendingNumberOfPeople;
+        return $this;
+    }
+
+    // Nouvelle date
+
+    public function getPendingPrestationDate(): ?\DateTime
+    {
+        return $this->pendingPrestationDate;
+    }
+
+    public function setPendingPrestationDate(?\DateTime $pendingPrestationDate): static
+    {
+        $this->pendingPrestationDate = $pendingPrestationDate;
+        return $this;
+    }
+
+    // Nouvelle heure
+
+    public function getPendingPrestationTime(): ?\DateTime
+    {
+        return $this->pendingPrestationTime;
+    }
+
+    public function setPendingPrestationTime(?\DateTime $pendingPrestationTime): static
+    {
+        $this->pendingPrestationTime = $pendingPrestationTime;
+        return $this;
+    }
+
+    // Nouveau sous-total
+
+    public function getPendingMenuSubtotal(): ?float
+    {
+        return $this->pendingMenuSubtotal;
+    }
+
+    public function setPendingMenuSubtotal(?float $pendingMenuSubtotal): static
+    {
+        $this->pendingMenuSubtotal = $pendingMenuSubtotal;
+        return $this;
+    }
+
+    // Nouvelle remise
+
+    public function getPendingDiscountAmount(): ?float
+    {
+        return $this->pendingDiscountAmount;
+    }
+
+    public function setPendingDiscountAmount(?float $pendingDiscountAmount): static
+    {
+        $this->pendingDiscountAmount = $pendingDiscountAmount;
+        return $this;
+    }
+
+    // Nouveaux frais de livraison
+
+    public function getPendingDeliveryPrice(): ?float
+    {
+        return $this->pendingDeliveryPrice;
+    }
+
+    public function setPendingDeliveryPrice(?float $pendingDeliveryPrice): static
+    {
+        $this->pendingDeliveryPrice = $pendingDeliveryPrice;
+        return $this;
+    }
+
+    // Nouveau total
+
+    public function getPendingTotalPrice(): ?float
+    {
+        return $this->pendingTotalPrice;
+    }
+
+    public function setPendingTotalPrice(?float $pendingTotalPrice): static
+    {
+        $this->pendingTotalPrice = $pendingTotalPrice;
+        return $this;
+    }
 }
