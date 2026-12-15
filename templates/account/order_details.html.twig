@@ -103,14 +103,11 @@
         <div class="order-invoice-section">
 
             <h3>Informations de paiement</h3>
-
             <div class="order-invoice-info-grid">
-
                 <p>
                     <span>Date de commande</span>
                     <strong>{{ order.createdAt|date('d/m/Y') }}</strong>
                 </p>
-
                 <p>
                     <span>Moyen de paiement</span>
                     <strong>
@@ -121,7 +118,6 @@
                         {% endif %}
                     </strong>
                 </p>
-
                 <p>
                     <span>Statut du paiement</span>
                     <strong>
@@ -132,7 +128,6 @@
                         {% endif %}
                     </strong>
                 </p>
-
                 {% if order.stripeSessionId %}
                     <p class="order-invoice-reference">
                         <span>Référence de session Stripe</span>
@@ -143,9 +138,7 @@
             </div>
 
         </div>
-
             {# DÉTAIL DE LA COMMANDE #}
-            
             <div class="order-invoice-section">
                 <h3>Détail de la commande</h3>
                 <div class="order-invoice-table-wrapper">
@@ -158,7 +151,6 @@
                                 <th>Total</th>
                             </tr>
                         </thead>
-
                         <tbody>
                             {% set numberPeople = order.pendingNumberOfPeople ?? order.numberOfPeople %}
                             {% set subtotal = order.pendingMenuSubtotal ?? order.menuSubtotal %}
@@ -180,43 +172,41 @@
                     </table>
                 </div>
             </div>
-
             {# RÉCAPITULATIF FINANCIER #}
             
             <div class="order-invoice-total-section">
-
                 {% set subtotal = order.pendingMenuSubtotal ?? order.menuSubtotal %}
                 {% set discount = order.pendingDiscountAmount ?? order.discountAmount %}
                 {% set delivery = order.pendingDeliveryPrice ?? order.deliveryPrice %}
                 {% set total = order.pendingTotalPrice ?? order.totalPrice %}
-
                 <div class="order-invoice-totals">
-
                     <p>
                         <span>Sous-total</span>
                         <strong>{{ (subtotal ?? 0)|price }}</strong>
                     </p>
-
                     <p>
                         <span>Remise</span>
                         <strong>-{{ (discount ?? 0)|price }}</strong>
                     </p>
-
                     <p>
                         <span>Livraison</span>
                         <strong>{{ (delivery ?? 0)|price }}</strong>
                     </p>
-
                     <div class="order-invoice-grand-total">
                         <span>Total à régler</span>
                         <strong>{{ (total ?? 0)|price }}</strong>
                     </div>
-
                 </div>
             </div>
             {# BOUTONS #}
             <div class="order-invoice-actions">
-
+                {% if order.state == 1 and order.pendingTotalPrice is not null %}
+                    <a href="{{ path('app_payment_edit', {
+                        id_order: order.id
+                    }) }}" class="order-edit-submit">
+                        Payer les modifications
+                    </a>
+                {% endif %}
                 <button type="button"
                         class="order-invoice-print"
                         onclick="window.print()">
@@ -228,7 +218,6 @@
                    class="order-invoice-return">
                     Retour à mes commandes
                 </a>
-
             </div>
 
         </div>

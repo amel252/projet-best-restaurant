@@ -202,4 +202,76 @@ final class PaymentController extends AbstractController
         $entityManager->flush();
         return $this->redirect($checkoutSession->url);
     }
+    /*Route verif nouveau paiement stripe */ 
+    #[Route('/commande/modification/merci/{stripe_session_id}', name: 'app_payment_edit_success', methods: ['GET'])]
+    public function editPaymentSuccess(
+        string $stripe_session_id,
+        OrderRepository $orderRepository,
+        EntityManagerInterface $entityManager
+    ): Response {
+        Stripe::setApiKey($_ENV['STRIPE_SECRET_KEY']);
+
+        // Retrouver la commande appartenant à l'utilisateur
+        $order = $orderRepository->findOneBy([
+            'pendingStripeSessionId' => $stripe_session_id,
+            'user' => $this->getUser(),
+        ]);
+
+        // Permet aussi de retrouver la commande si la page de succès est rechargée
+        if (!$order) {
+            $order = $orderRepository->findOneBy([
+                'stripe_session_id' => $stripe_session_id,
+                'user' => $this->getUser(),
+            ]);
+        }
+
+        if (!$order) {
+            throw $this->createNotFoundException('Commande introuvable.');
+        }
+
+        // Vérifier le paiement auprès de Stripe
+        $stripeSession = Session::retrieve($stripe_session_id);
+
+        if (
+            $stripeSession->payment_status !== 'paid'
+            || $stripeSession->id !== $stripe_session_id
+        ) {
+            throw new BadRequestHttpException('Le paiement n’a pas été confirmé.');
+        }
+
+        // Si le paiement de modification n'a pas encore été appliqué
+        if ($order->getPendingStripeSessionId() === $stripe_session_id) {
+
+            // Remplacer les anciennes informations par les nouvelles
+            $order->setDelivery($order->getPendingDelivery());
+            $order->setNumberOfPeople($order->getPendingNumberOfPeople());
+            $order->setPrestationDate($order->getPendingPrestationDate());
+            $order->setPrestationTime($order->getPendingPrestationTime());
+
+            $order->setMenuSubtotal($order->getPendingMenuSubtotal());
+            $order->setDiscountAmount($order->getPendingDiscountAmount());
+            $order->setDeliveryPrice($order->getPendingDeliveryPrice());
+            $order->setTotalPrice($order->getPendingTotalPrice());
+
+            // Enregistrer le nouvel identifiant de paiement
+            $order->setStripeSessionId($stripe_session_id);
+
+            // Vider les informations temporaires
+            $order->setPendingStripeSessionId(null);
+            $order->setPendingDelivery(null);
+            $order->setPendingNumberOfPeople(null);
+            $order->setPendingPrestationDate(null);
+            $order->setPendingPrestationTime(null);
+            $order->setPendingMenuSubtotal(null);
+            $order->setPendingDiscountAmount(null);
+            $order->setPendingDeliveryPrice(null);
+            $order->setPendingTotalPrice(null);
+
+            $entityManager->flush();
+        }
+
+        return $this->render('payment/success.html.twig', [
+            'order' => $order,
+        ]);
+    }
 }

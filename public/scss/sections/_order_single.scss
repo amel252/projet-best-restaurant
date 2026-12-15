@@ -318,11 +318,36 @@
 
 .order-invoice-actions {
     display: flex;
-    justify-content: flex-start;
+    justify-content: center;
     align-items: center;
     flex-wrap: wrap;
     gap: 12px;
     margin-top: 16px;
+}
+
+/* BOUTON PAYER LES MODIFICATIONS */
+
+.order-invoice-actions .order-edit-submit {
+    display: inline-flex;
+    justify-content: center;
+    align-items: center;
+    padding: 11px 17px;
+    border: 1px solid black;
+    border-radius: 8px;
+    color: #5ac692;
+    background-color: white;
+    font-size: 14px;
+    font-weight: 600;
+    text-decoration: none;
+    cursor: pointer;
+    transition: all 0.2s ease;
+}
+
+.order-invoice-actions .order-edit-submit:hover {
+    color: black;
+    background-color: rgb(238, 244, 238);
+    border-color: black;
+    transform: translateY(-2px);
 }
 
 /* BOUTON IMPRIMER */
@@ -331,7 +356,7 @@
     display: inline-flex;
     justify-content: center;
     align-items: center;
-    gap: 8px;
+    gap: 7px;
     padding: 11px 17px;
     box-sizing: border-box;
     color: #fff;
@@ -357,10 +382,12 @@
     justify-content: center;
     align-items: center;
     padding: 11px 17px;
+    gap: 7px;
     box-sizing: border-box;
-    color: #fff;
-    background-color: var(--accent-color);
-    border: 1px solid var(--accent-color);
+
+    color: #a00606;
+    background-color: #fff8f8;
+    border: 1px solid #a00606;
     border-radius: 7px;
     font-size: 13px;
     font-weight: 600;
@@ -370,12 +397,15 @@
 }
 
 .order-invoice-return:hover {
-    color: rgb(72, 30, 30);
-    background-color: #fffdf8;
-    border-color: #bda98f;
+
     text-decoration: none;
     transform: translateY(-1px);
+
+    color: #a00606;
+    border-color: #a00606;
+    background-color: #fff8f8;
 }
+
 
 /* RESPONSIVE TABLETTE */
 
@@ -459,7 +489,8 @@
     }
 
     .order-invoice-print,
-    .order-invoice-return {
+    .order-invoice-return,
+    .order-edit-submit {
         width: 100%;
         text-align: center;
     }
