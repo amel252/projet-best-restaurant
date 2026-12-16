@@ -1,4 +1,4 @@
-
+{# 
 
 {% extends 'base.html.twig' %}
 
@@ -32,4 +32,62 @@
         </section>
     </div>
 {% endblock %}
+ #}
 
+
+{% extends 'base.html.twig' %}
+
+{% block title %}
+    {% if isModification|default(false) %}
+        Modification confirmée
+    {% else %}
+        Commande confirmée
+    {% endif %}
+{% endblock %}
+
+{% block body %}
+    <div class="payment-success-wrapper">
+        <section class="payment-success">
+            <div class="payment-success__card">
+                <div class="payment-success__icon">✓</div>
+
+                {% if isModification|default(false) %}
+                    <h1>Modification de votre commande confirmée !</h1>
+
+                    {% if order.isRefundPending %}
+                        <p class="payment-success__message">
+                            Votre nouveau paiement a bien été pris en compte
+                            et votre commande a été mise à jour.
+                            Le remboursement de votre ancien paiement est en attente.
+                        </p>
+                    {% else %}
+                        <p class="payment-success__message">
+                            Votre nouveau paiement a bien été pris en compte.
+                        </p>
+                        <p>Votre ancien paiement a été remboursé. Le remboursement peut prendre quelques
+                            jours avant d'apparaître sur votre compte bancaire.</p>
+                    {% endif %}
+                {% else %}
+                    <h1>Merci pour votre commande !</h1>
+                    
+                    <p class="payment-success__message">
+                        Votre paiement a été pris en compte.
+                        Merci de votre confiance et à très bientôt !
+                    </p>
+                {% endif %}
+
+                <div class="payment-success-actions">
+                    {% if order is defined and order %}
+                        <a href="{{ path('app_account_order', {'id_order': order.id}) }}"
+                        class="payment-success__button">
+                            Voir ma commande
+                        </a>
+                    {% endif %}
+                    <a href="{{ path('app_home') }}" class="payment-success__button">
+                        Retour à l'accueil
+                    </a>
+                </div>
+            </div>
+        </section>
+    </div>
+{% endblock %}

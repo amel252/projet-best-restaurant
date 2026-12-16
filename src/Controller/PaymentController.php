@@ -6,6 +6,8 @@ use App\Repository\OrderRepository;
 use Doctrine\ORM\EntityManagerInterface;
 use Stripe\Stripe;
 use Stripe\Checkout\Session;
+use Stripe\Refund;
+use Stripe\PaymentIntent;
 use Symfony\Bundle\FrameworkBundle\Controller\AbstractController;
 use Symfony\Component\HttpFoundation\Response;
 use Symfony\Component\Routing\Attribute\Route;
@@ -123,12 +125,23 @@ final class PaymentController extends AbstractController
         ) {
             return $this->redirectToRoute('app_home');
         }
+        // Enregistrement du PaymentIntent du paiement initial
+        if ($checkoutSession->payment_intent) {
+            $paymentIntent = $checkoutSession->payment_intent;
+
+            $paymentIntentId = is_string($paymentIntent)
+                ? $paymentIntent
+                : $paymentIntent->id;
+
+            $order->setStripePaymentIntentId($paymentIntentId);
+        }
 
         // Mise à jour de la commande après paiement confirmé
         if ($order->getState() === 0) {
-            $order->setState(1);
-            $entityManager->flush();
+            $order->setState(1); 
         }
+        /*Enregistre les modifs */ 
+        $entityManager->flush();
 
         return $this->render('payment/success.html.twig', [
             'order' => $order,
@@ -203,6 +216,7 @@ final class PaymentController extends AbstractController
         return $this->redirect($checkoutSession->url);
     }
     /*Route verif nouveau paiement stripe */ 
+    
     #[Route('/commande/modification/merci/{stripe_session_id}', name: 'app_payment_edit_success', methods: ['GET'])]
     public function editPaymentSuccess(
         string $stripe_session_id,
@@ -217,7 +231,7 @@ final class PaymentController extends AbstractController
             'user' => $this->getUser(),
         ]);
 
-        // Permet aussi de retrouver la commande si la page de succès est rechargée
+        // Permet de retrouver la commande si la page est rechargée
         if (!$order) {
             $order = $orderRepository->findOneBy([
                 'stripe_session_id' => $stripe_session_id,
@@ -238,11 +252,45 @@ final class PaymentController extends AbstractController
         ) {
             throw new BadRequestHttpException('Le paiement n’a pas été confirmé.');
         }
+        // Récupérer l'ancien PaymentIntent depuis la session initiale
+        $oldSession = Session::retrieve(
+            $order->getStripeSessionId()
+        );
 
-        // Si le paiement de modification n'a pas encore été appliqué
+        $oldPaymentIntent = $oldSession->payment_intent;
+
+        $oldPaymentIntentId = is_string($oldPaymentIntent)
+            ? $oldPaymentIntent
+            : ($oldPaymentIntent->id ?? null);
+
+        if ($oldPaymentIntentId) {
+            $order->setStripePaymentIntentId($oldPaymentIntentId);
+            $entityManager->flush();
+        }
+        // Appliquer les modifications une seule fois
         if ($order->getPendingStripeSessionId() === $stripe_session_id) {
 
-            // Remplacer les anciennes informations par les nouvelles
+            $oldPaymentIntentId = $order->getStripePaymentIntentId();
+
+            if (!$oldPaymentIntentId) {
+                throw new BadRequestHttpException(
+                    'Ancien paiement introuvable. Impossible de procéder au remboursement.'
+                );
+            }
+
+            $newPaymentIntent = $stripeSession->payment_intent;
+
+            if (!$newPaymentIntent) {
+                throw new BadRequestHttpException(
+                    'Identifiant du nouveau paiement introuvable.'
+                );
+            }
+
+            $newPaymentIntentId = is_string($newPaymentIntent)
+                ? $newPaymentIntent
+                : $newPaymentIntent->id;
+
+            // Appliquer les nouvelles informations
             $order->setDelivery($order->getPendingDelivery());
             $order->setNumberOfPeople($order->getPendingNumberOfPeople());
             $order->setPrestationDate($order->getPendingPrestationDate());
@@ -253,8 +301,13 @@ final class PaymentController extends AbstractController
             $order->setDeliveryPrice($order->getPendingDeliveryPrice());
             $order->setTotalPrice($order->getPendingTotalPrice());
 
-            // Enregistrer le nouvel identifiant de paiement
+            // Enregistrer le nouveau paiement
             $order->setStripeSessionId($stripe_session_id);
+            $order->setStripePaymentIntentId($newPaymentIntentId);
+
+            // Conserver l'ancien paiement pour le remboursement
+            $order->setStripePaymentIntentToRefund($oldPaymentIntentId);
+            $order->setRefundPending(true);
 
             // Vider les informations temporaires
             $order->setPendingStripeSessionId(null);
@@ -267,11 +320,45 @@ final class PaymentController extends AbstractController
             $order->setPendingDeliveryPrice(null);
             $order->setPendingTotalPrice(null);
 
+            // Enregistrer la commande AVANT le remboursement
             $entityManager->flush();
+        }
+
+        // Tenter le remboursement si celui-ci est toujours en attente
+        if ($order->isRefundPending()) {
+            try {
+                Refund::create(
+                    [
+                        'payment_intent' => $order->getStripePaymentIntentToRefund(),
+                    ],
+                    [
+                        'idempotency_key' => 'refund-order-' . $order->getId()
+                            . '-' . $order->getStripePaymentIntentToRefund(),
+                    ]
+                );
+
+                $order->setRefundPending(false);
+                $order->setStripePaymentIntentToRefund(null);
+
+                $entityManager->flush();
+
+                $this->addFlash(
+                    'success',
+                    'Votre ancien paiement a été remboursé.'
+                );
+
+            } catch (\Throwable $e) {
+                $this->addFlash(
+                    'warning',
+                    'Votre commande est bien modifiée et payée, mais le remboursement de votre ancien paiement est en attente.'
+                );
+            }
         }
 
         return $this->render('payment/success.html.twig', [
             'order' => $order,
+            'isModification' => true,
         ]);
     }
+
 }

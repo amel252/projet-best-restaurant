@@ -4810,20 +4810,20 @@ section.menus-page nav.menu-pagination a.pagination-arrow {
   display: flex;
   align-items: center;
   justify-content: center;
-  width: 76px;
-  height: 76px;
+  width: 45px;
+  height: 45px;
   margin: 0 auto 24px;
   border-radius: 50%;
   color: var(--accent-color);
   background-color: color-mix(in srgb, var(--accent-color), transparent 88%);
-  font-size: 42px;
+  font-size: 30px;
   font-weight: 600;
 }
 
 .payment-success-wrapper .payment-success h1 {
   margin: 0 0 18px;
   color: black;
-  font-size: 28px;
+  font-size: 22px;
   font-weight: 600;
   text-align: center;
 }
