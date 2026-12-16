@@ -60,9 +60,18 @@ class Order
     #[ORM\Column(type: Types::TEXT, nullable: true)]
     private ?string $stripe_session_id = null;
 
-    /*Stripe temporaire*/
-    // Informations temporaires pour la modification de commande
+    // Identifiant du paiement Stripe initial
+    #[ORM\Column(type: Types::TEXT, nullable: true)]
+    private ?string $stripePaymentIntentId = null;
 
+    /*Remboursement en cours et echoue */
+    #[ORM\Column]
+    private bool $refundPending = false;
+
+    #[ORM\Column(length: 255, nullable: true)]
+    private ?string $stripePaymentIntentToRefund = null;
+
+    // Informations temporaires pour la modification de commande
     #[ORM\Column(type: Types::TEXT, nullable: true)]
     private ?string $pendingStripeSessionId = null;
 
@@ -276,6 +285,43 @@ class Order
         $this->stripe_session_id = $stripe_session_id;
         return $this;
     }
+    /*Pour recup l'ancien paiement */ 
+    public function getStripePaymentIntentId(): ?string
+    {
+        return $this->stripePaymentIntentId;
+    }
+
+    public function setStripePaymentIntentId(?string $stripePaymentIntentId): static
+    {
+        $this->stripePaymentIntentId = $stripePaymentIntentId;
+
+        return $this;
+    }
+    
+    public function isRefundPending(): bool
+    {
+        return $this->refundPending;
+    }
+
+    public function setRefundPending(bool $refundPending): static
+    {
+        $this->refundPending = $refundPending;
+
+        return $this;
+    }
+
+    public function getStripePaymentIntentToRefund(): ?string
+    {
+        return $this->stripePaymentIntentToRefund;
+    }
+
+    public function setStripePaymentIntentToRefund(?string $stripePaymentIntentToRefund): static
+    {
+        $this->stripePaymentIntentToRefund = $stripePaymentIntentToRefund;
+
+        return $this;
+    }
+
 
     /**
      * @return Collection<int, OrderStatusHistory>
