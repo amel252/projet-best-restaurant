@@ -10,9 +10,11 @@ use Stripe\Refund;
 use Stripe\PaymentIntent;
 use Symfony\Bundle\FrameworkBundle\Controller\AbstractController;
 use Symfony\Component\HttpFoundation\Response;
+use Symfony\Component\HttpFoundation\Request;
 use Symfony\Component\Routing\Attribute\Route;
 use Symfony\Component\Security\Http\Attribute\IsGranted;
 use Symfony\Component\HttpKernel\Exception\BadRequestHttpException;
+use App\Entity\OrderStatusHistory;
 
 #[IsGranted('IS_AUTHENTICATED_FULLY')]
 final class PaymentController extends AbstractController
@@ -358,6 +360,135 @@ final class PaymentController extends AbstractController
         return $this->render('payment/success.html.twig', [
             'order' => $order,
             'isModification' => true,
+        ]);
+    }
+
+    /*Annulation d'une commande */ 
+    #[Route('/commande/annuler/{id_order}', name: 'app_payment_cancel', methods: ['POST'])]
+    public function cancelOrder(
+        int $id_order,
+        Request $request,
+        OrderRepository $orderRepository,
+        EntityManagerInterface $entityManager
+    ): Response {
+
+        // Récupérer la commande du client connecté
+        $order = $orderRepository->findOneBy([
+            'id' => $id_order,
+            'user' => $this->getUser(),
+        ]);
+
+        if (!$order) {
+            throw $this->createNotFoundException('Commande introuvable.');
+        }
+
+        // Vérifier que la commande est encore annulable
+        if ($order->getState() !== 1) {
+            $this->addFlash(
+                'danger',
+                'Cette commande ne peut plus être annulée.'
+            );
+
+            return $this->redirectToRoute('app_account_order', [
+                'id_order' => $order->getId(),
+            ]);
+        }
+
+        // Pour le moment, seul Stripe est disponible
+        if ($order->getPaymentMethod() !== 'stripe') {
+            $this->addFlash(
+                'warning',
+                'Le remboursement automatique de ce moyen de paiement n’est pas encore disponible.'
+            );
+
+            return $this->redirectToRoute('app_account_order', [
+                'id_order' => $order->getId(),
+            ]);
+        }
+
+        // Éviter de mélanger avec un remboursement de modification en attente
+        if ($order->isRefundPending()) {
+            $this->addFlash(
+                'warning',
+                'Un remboursement précédent est encore en attente. Contactez notre équipe.'
+            );
+
+            return $this->redirectToRoute('app_account_order', [
+                'id_order' => $order->getId(),
+            ]);
+        }
+
+        try {
+            Stripe::setApiKey($_ENV['STRIPE_SECRET_KEY']);
+            // Récupérer le PaymentIntent
+            $paymentIntentId = $order->getStripePaymentIntentId();
+
+            // Si absent, le récupérer depuis la session Stripe
+            if (!$paymentIntentId && $order->getStripeSessionId()) {
+                $session = Session::retrieve($order->getStripeSessionId());
+
+                if ($session->payment_status !== 'paid') {
+                    throw new \RuntimeException('Le paiement Stripe n’est pas confirmé.');
+                }
+
+                $paymentIntent = $session->payment_intent;
+
+                $paymentIntentId = is_string($paymentIntent)
+                    ? $paymentIntent
+                    : ($paymentIntent->id ?? null);
+            }
+
+            if (!$paymentIntentId) {
+                throw new \RuntimeException('Identifiant du paiement introuvable.');
+            }
+
+            // Demander le remboursement intégral à Stripe
+            $refund = Refund::create(
+                [
+                    'payment_intent' => $paymentIntentId,
+                ],
+                [
+                    'idempotency_key' => 'cancel-order-' . $order->getId(),
+                ]
+            );
+
+            // Vérifier que Stripe a bien créé le remboursement
+            if (!in_array($refund->status, ['succeeded', 'pending'])) {
+                throw new \RuntimeException('Le remboursement Stripe n’a pas abouti.');
+            }
+
+            // Enregistrer l'identifiant du paiement
+            $order->setStripePaymentIntentId($paymentIntentId);
+
+            // Créer une entrée dans l'historique
+            $history = new OrderStatusHistory();
+            $history->setOldState($order->getState());
+            $history->setNewState(8);
+            $history->setChangedAt(new \DateTimeImmutable());
+            $history->setCommande($order);
+            $history->setChangedBy($this->getUser());
+
+            $entityManager->persist($history);
+
+            // modifier Le statut de la commande (annulée)
+            $order->setState(8);
+
+            $entityManager->flush();
+
+            $this->addFlash(
+                'success',
+                'Votre commande a été annulée. Le remboursement a été demandé auprès de Stripe.'
+            );
+
+        } catch (\Throwable $exception) {
+            $this->addFlash(
+                'danger',
+                'Le remboursement n’a pas pu être effectué. Votre commande n’a pas été annulée.'
+            );
+        }
+
+        return $this->redirectToRoute('app_account_order', [
+            'id_order' => $order->getId(),
         ]);
     }
 

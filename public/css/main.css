@@ -5831,6 +5831,8 @@ section.menus-page nav.menu-pagination a.pagination-arrow {
   flex-direction: column;
   gap: 8px;
   min-width: 0;
+  font-size: 12px;
+  color: #c62828;
 }
 
 .order-form-info {
@@ -6077,9 +6079,7 @@ section.menus-page nav.menu-pagination a.pagination-arrow {
     max-width: 320px;
   }
 }
-/* =========================================
-   PAGE HISTORIQUE DES COMMANDES
-========================================= */
+/* PAGE HISTORIQUE DES COMMANDES */
 .orders-page {
   width: 100%;
   box-sizing: border-box;
@@ -6093,9 +6093,7 @@ section.menus-page nav.menu-pagination a.pagination-arrow {
   margin: 0 auto;
 }
 
-/* =========================================
-   GRAND BLOC
-========================================= */
+/* GRAND BLOC */
 .orders-card {
   width: 100%;
   padding: 25px;
@@ -6106,9 +6104,7 @@ section.menus-page nav.menu-pagination a.pagination-arrow {
   box-shadow: 0 5px 25px rgba(0, 0, 0, 0.1);
 }
 
-/* =========================================
-   TITRE HISTORIQUE
-========================================= */
+/* TITRE HISTORIQUE */
 .orders-card-header {
   margin-bottom: 20px;
   padding-bottom: 14px;
@@ -6122,9 +6118,7 @@ section.menus-page nav.menu-pagination a.pagination-arrow {
   margin: 0;
 }
 
-/* =========================================
-   TABLEAU DES COMMANDES
-========================================= */
+/* TABLEAU DES COMMANDES */
 .orders-table-wrapper {
   width: 100%;
   overflow-x: auto;
@@ -6186,9 +6180,7 @@ section.menus-page nav.menu-pagination a.pagination-arrow {
   white-space: nowrap;
 }
 
-/* =========================================
-   STATUTS DES COMMANDES
-========================================= */
+/* STATUTS DES COMMANDES */
 .orders-status {
   display: inline-block;
   padding: 6px 9px;
@@ -6230,9 +6222,7 @@ section.menus-page nav.menu-pagination a.pagination-arrow {
   background-color: #eeeae4;
 }
 
-/* =========================================
-   ACTIONS DU TABLEAU
-========================================= */
+/* ACTIONS DU TABLEAU */
 .orders-table-actions {
   display: flex;
   align-items: center;
@@ -6255,6 +6245,12 @@ section.menus-page nav.menu-pagination a.pagination-arrow {
   text-decoration: none;
   cursor: pointer;
   transition: all 0.2s ease;
+}
+
+.orders-table-actions form {
+  display: inline-flex;
+  align-items: center;
+  margin: 0;
 }
 
 /* VOIR LE DÉTAIL */
@@ -6292,11 +6288,6 @@ section.menus-page nav.menu-pagination a.pagination-arrow {
 .orders-table-actions .orders-cancel-link:hover {
   background-color: #f5f0e8;
   transform: translateY(-1px);
-}
-
-.orders-table-actions button:disabled {
-  opacity: 0.35;
-  cursor: not-allowed;
 }
 
 /* AUCUNE COMMANDE */

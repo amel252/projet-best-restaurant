@@ -74,12 +74,17 @@
                                             <span class="orders-status status-completed">
                                                 Terminée
                                             </span>
+                                        {% elseif order.state == 8 %}
+                                            <span class="orders-status status-unknown">
+                                                Annulée
+                                            </span>
                                         {% else %}
                                             <span class="orders-status status-unknown">
                                                 Statut inconnu
                                             </span>
                                         {% endif %}
                                     </td>
+
                                     <td class="orders-total">
                                         {{ (order.pendingTotalPrice ?? order.totalPrice ?? 0)|price }}
                                     </td>
@@ -99,22 +104,29 @@
                                             </a>
 
                                             {% if order.state == 1 %}
-                                                <a href="{{path('app_account_order_edit', {id_order:order.id})}}"
+                                                {# Modifier #}
+                                                <a
+                                                    href="{{ path('app_account_order_edit', {id_order: order.id}) }}"
                                                     class="orders-edit-link"
                                                     title="Modifier"
                                                 >
                                                     <i class="bi bi-pencil-square"></i>
                                                 </a>
 
-                                                <button
-                                                    type="button"
-                                                    class="orders-cancel-link"
-                                                    title="Annuler"
-                                                    disabled
+                                                {# Annuler #}
+                                                <form
+                                                    method="POST"
+                                                    action="{{ path('app_payment_cancel', {id_order: order.id}) }}"
+                                                    onsubmit="return confirm('Voulez-vous vraiment annuler cette commande ?');"
                                                 >
-                                                    <i class="bi bi-trash3"></i>
-                                                </button>
-
+                                                    <button
+                                                        type="submit"
+                                                        class="orders-cancel-link"
+                                                        title="Annuler"
+                                                    >
+                                                        <i class="bi bi-trash3"></i>
+                                                    </button>
+                                                </form>
                                             {% endif %}
 
                                         </div>
