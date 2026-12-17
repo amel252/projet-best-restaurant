@@ -4,7 +4,7 @@
     <div class="order-invoice-container">
         <div class="order-invoice-card">
             {# SUIVI DE LA COMMANDE #}
-            <div class="order-invoice-section">
+            <div class="order-invoice-section order-invoice-tracking">
                 {% if order.state >= 2 %}
                     <h3>Suivi de la commande</h3>
                     <div class="order-invoice-status">
@@ -72,6 +72,7 @@
             {# COORDONNÉES CLIENT #}
         <div class="order-invoice-section">
             <div class="order-invoice-number">
+                <h3>Details de la commande </h3>
                 <span>Facture n° : </span>
                 <strong>{{ order.id }}</strong>
             </div>

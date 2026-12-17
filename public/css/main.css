@@ -6454,12 +6454,20 @@ section.menus-page nav.menu-pagination a.pagination-arrow {
 
 /* NUMÉRO DE FACTURE */
 .order-invoice-number {
-  display: flex;
+  display: block;
   justify-content: flex-start;
   align-items: center;
   gap: 8px;
   margin-bottom: 10px;
   text-align: left;
+}
+
+.order-invoice-number h3 {
+  color: rgb(72, 30, 30);
+  font-size: 18px;
+  font-weight: 600;
+  margin-bottom: 12px;
+  margin: 0 0 10px;
 }
 
 .order-invoice-number span {
@@ -6889,7 +6897,8 @@ section.menus-page nav.menu-pagination a.pagination-arrow {
   header,
   footer,
   nav,
-  .order-invoice-actions {
+  .order-invoice-actions,
+  .order-invoice-tracking {
     display: none !important;
   }
   .order-invoice-page {
