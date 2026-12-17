@@ -1,0 +1,39 @@
+
+{% extends '@EasyAdmin/page/content.html.twig' %}
+
+{% block content_title %}
+    Mon profil administrateur
+{% endblock %}
+
+{% block main %}
+    <div class="admin-profile">
+        <h2>Informations personnelles</h2>
+
+        <div class="admin-profile-grid">
+            <div class="admin-profile-item">
+                <span>Prénom</span>
+                <strong>{{ user.firstName }}</strong>
+            </div>
+
+            <div class="admin-profile-item">
+                <span>Nom</span>
+                <strong>{{ user.lastName }}</strong>
+            </div>
+
+            <div class="admin-profile-item">
+                <span>Adresse email</span>
+                <strong>{{ user.email }}</strong>
+            </div>
+
+            <div class="admin-profile-item">
+                <span>Téléphone</span>
+                <strong>{{ user.gsm ?: 'Non renseigné' }}</strong>
+            </div>
+        </div>
+
+        <div class="admin-profile-footer">
+            <i class="fas fa-shield-alt"></i>
+            Compte administrateur
+        </div>
+    </div>
+{% endblock %}

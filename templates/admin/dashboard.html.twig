@@ -1,36 +1,52 @@
+
 {% extends '@EasyAdmin/page/content.html.twig' %}
 
 {% block content %}
-    <div class="container">
-        <h1>Bienvenue dans l'administration</h1>
+    <div class="admin-dashboard">
 
-        <p>
-            Gérez ici les utilisateurs, les catégories et les produits de votre restaurant.
-        </p>
-
-        <div class="row mt-4">
-
-            <div class="col-md-4">
-                <div class="card">
-                    <div class="card-body">
-                        <h5>Utilisateurs</h5>
-                        <p>Gestion des comptes utilisateurs.</p>
-                        <a href="{{ path('admin') }}" class="btn btn-primary">
-                            Voir
-                        </a>
-                    </div>
-                </div>
-            </div>
-
-            <div class="col-md-4">
-                <div class="card">
-                    <div class="card-body">
-                        <h5>Catégories</h5>
-                        <p>Gestion des catégories du restaurant.</p>
-                    </div>
-                </div>
-            </div>
-
+        <div class="dashboard-header">
+            <span class="dashboard-eyebrow">VITE & GOURMAND</span>
+            <h1>Bienvenue dans l'administration</h1>
+            <p>
+                Gérez facilement les informations et le contenu de votre restaurant.
+            </p>
         </div>
+
+        <div class="dashboard-section">
+            <h2>Gestion du restaurant</h2>
+
+            <div class="dashboard-cards">
+
+                <div class="dashboard-card">
+                    <div class="dashboard-card-icon">
+                        <i class="fas fa-users"></i>
+                    </div>
+
+                    <h3>Utilisateurs</h3>
+                    <p>Consultez et gérez les comptes utilisateurs.</p>
+
+                    <a href="{{ path('admin_user_index') }}" class="dashboard-link">
+                        Gérer les utilisateurs
+                        <i class="fas fa-arrow-right"></i>
+                    </a>
+                </div>
+
+                <div class="dashboard-card">
+                    <div class="dashboard-card-icon">
+                        <i class="fas fa-list"></i>
+                    </div>
+
+                    <h3>Catégories</h3>
+                    <p>Organisez les catégories proposées par votre restaurant.</p>
+
+                    <a href="{{ path('admin_category_index') }}" class="dashboard-link">
+                        Gérer les catégories
+                        <i class="fas fa-arrow-right"></i>
+                    </a>
+                </div>
+
+            </div>
+        </div>
+
     </div>
 {% endblock %}

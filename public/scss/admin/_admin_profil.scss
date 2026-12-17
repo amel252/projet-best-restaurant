@@ -1,0 +1,67 @@
+.admin-profile {
+    max-width: 900px;
+    margin: 20px auto;
+    padding: 30px;
+    background: #ffffff;
+    border: 1px solid #e2e0d9;
+    border-radius: 8px;
+
+    h2 {
+        margin: 0 0 30px;
+        color: #243438;
+        font-family: "Libre Baskerville", serif;
+        font-size: 1.25rem;
+    }
+
+    .admin-profile-grid {
+        display: grid;
+        grid-template-columns: repeat(2, 1fr);
+        gap: 25px;
+    }
+
+    .admin-profile-item {
+        display: flex;
+        flex-direction: column;
+        gap: 10px;
+        padding: 18px;
+        background: #f5f4f0;
+        border-left: 3px solid #ceaf7f;
+        border-radius: 4px;
+
+        span {
+            color: #385157;
+            font-size: 0.85rem;
+            font-weight: 600;
+        }
+
+        strong {
+            color: #243438;
+            font-size: 1rem;
+            font-weight: 500;
+            overflow-wrap: anywhere;
+        }
+    }
+
+    .admin-profile-footer {
+        margin-top: 25px;
+        padding-top: 18px;
+        border-top: 1px solid #e2e0d9;
+        color: #385157;
+        font-size: 0.9rem;
+
+        i {
+            margin-right: 8px;
+            color: #ceaf7f;
+        }
+    }
+}
+
+@media (max-width: 650px) {
+    .admin-profile {
+        padding: 20px;
+
+        .admin-profile-grid {
+            grid-template-columns: 1fr;
+        }
+    }
+}

@@ -1,276 +1,21 @@
-{# 
-{% extends "@!EasyAdmin/layout.html.twig" %}
-
-{% block main %}
-
-    <h3>Commande n°{{ order.id }}</h3>
-
-    <p>
-        {{ include('admin/state.html.twig', {field: {'value': order.state}}) }}
-        <br><br>
-
-        <span>
-            Passée le : {{ order.createdAt|date('d/m/Y à H:i') }}
-        </span>
-        <br>
-
-        <strong>Client :</strong>
-        {{ order.user.firstname }} {{ order.user.lastname }}
-    </p>
-
-    {% if order.stripeSessionId %}
-        <p>
-            <strong>Stripe Session ID :</strong>
-            {{ order.stripeSessionId }}
-        </p>
-    {% endif %}
-
-    <div class="row g-3 my-4">
-        <div class="col-12 col-md-6">
-            <strong>Adresse de livraison :</strong><br>
-            {{ order.delivery|raw }}
-        </div>
-
-        <div class="col-12 col-md-6">
-            <strong>Date de prestation :</strong><br>
-            {{ order.prestationDate ? order.prestationDate|date('d/m/Y') : 'Non renseignée' }}
-            <br>
-
-            <strong>Heure :</strong>
-            {{ order.prestationTime ? order.prestationTime|date('H:i') : 'Non renseignée' }}
-            <br>
-
-            <strong>Nombre de personnes :</strong>
-            {{ order.numberOfPeople ?? 'Non renseigné' }}
-        </div>
-    </div>
-
-    <hr>
-
-    <h4>Contenu de la commande</h4>
-
-    <div class="table-responsive">
-        <table class="table table-sm align-middle">
-            <thead>
-                <tr>
-                    <th>Menu</th>
-                    <th>Nombre de personnes</th>
-                    <th>Sous-total</th>
-                    <th>Remise</th>
-                    <th>Livraison</th>
-                    <th>Total</th>
-                </tr>
-            </thead>
-
-            <tbody>
-                <tr>
-                    <td>
-                        {{ order.menu ? order.menu.title : 'Menu non renseigné' }}
-                    </td>
-                    <td>{{ order.numberOfPeople ?? '-' }}</td>
-                    <td>{{ order.menuSubtotal|default(0)|price }}</td>
-                    <td>{{ order.discountAmount|default(0)|price }}</td>
-                    <td>{{ order.deliveryPrice|default(0)|price }}</td>
-                    <td>
-                        <strong>{{ order.totalPrice|default(0)|price }}</strong>
-                    </td>
-                </tr>
-            </tbody>
-        </table>
-    </div>
-
-    <hr>
-
-    <h4>Historique des statuts</h4>
-
-    {% if order.orderStatusHistories|length > 0 %}
-        <div class="table-responsive">
-            <table class="table table-sm">
-                <thead>
-                    <tr>
-                        <th>Ancien statut</th>
-                        <th>Nouveau statut</th>
-                        <th>Date du changement</th>
-                        <th>Modifié par</th>
-                    </tr>
-                </thead>
-
-                <tbody>
-                    {% for history in order.orderStatusHistories %}
-                        <tr>
-                            <td>
-                                {{ include('admin/state.html.twig', {
-                                    field: {'value': history.oldState}
-                                }) }}
-                            </td>
-
-                            <td>
-                                {{ include('admin/state.html.twig', {
-                                    field: {'value': history.newState}
-                                }) }}
-                            </td>
-
-                            <td>
-                                {{ history.changedAt|date('d/m/Y à H:i') }}
-                            </td>
-
-                            <td>
-                                {% if history.changedBy %}
-                                    {{ history.changedBy.firstname }}
-                                    {{ history.changedBy.lastname }}
-                                {% else %}
-                                    Système
-                                {% endif %}
-                            </td>
-                        </tr>
-                    {% endfor %}
-                </tbody>
-            </table>
-        </div>
-    {% else %}
-        <p>Aucun changement de statut enregistré.</p>
-    {% endif %}
-
-{% endblock %} #}
 
 {% extends "@!EasyAdmin/layout.html.twig" %}
 
 {% block main %}
-
-<style>
-    .order-detail {
-        max-width: 1200px;
-        margin: 0 auto;
-        padding: 20px;
-        color: #344054;
-    }
-
-    .order-header {
-        display: flex;
-        justify-content: space-between;
-        align-items: center;
-        flex-wrap: wrap;
-        gap: 15px;
-        margin-bottom: 25px;
-    }
-
-    .order-header h2 {
-        font-size: 25px;
-        font-weight: 700;
-        margin: 0;
-    }
-
-    .order-card {
-        background: #fff;
-        border: 1px solid #e8eaf0;
-        border-radius: 12px;
-        padding: 22px;
-        margin-bottom: 20px;
-        box-shadow: 0 2px 8px rgba(0,0,0,0.03);
-    }
-
-    .order-card h5 {
-        font-size: 16px;
-        font-weight: 700;
-        margin-bottom: 20px;
-        color: #263248;
-    }
-
-    .order-label {
-        font-size: 13px;
-        color: #7b8494;
-        margin-bottom: 5px;
-    }
-
-    .order-value {
-        font-size: 15px;
-        font-weight: 600;
-        color: #344054;
-    }
-
-    .order-info {
-        margin-bottom: 18px;
-    }
-
-    .order-table th {
-        font-size: 13px;
-        color: #7b8494;
-        font-weight: 600;
-        background: #f8f9fb;
-        padding: 13px;
-    }
-
-    .order-table td {
-        padding: 14px 13px;
-        vertical-align: middle;
-    }
-
-    .order-total {
-        max-width: 350px;
-        margin-left: auto;
-        padding-top: 15px;
-    }
-
-    .order-total-line {
-        display: flex;
-        justify-content: space-between;
-        padding: 7px 0;
-        font-size: 14px;
-    }
-
-    .order-total-final {
-        border-top: 1px solid #e8eaf0;
-        margin-top: 8px;
-        padding-top: 15px;
-        font-size: 19px;
-        font-weight: 700;
-    }
-
-    .history-table th {
-        background: #f8f9fb;
-        color: #7b8494;
-        font-size: 13px;
-    }
-
-    .history-table td,
-    .history-table th {
-        padding: 13px;
-        vertical-align: middle;
-    }
-
-    .order-muted {
-        color: #98a2b3;
-        font-weight: 400;
-    }
-
-    @media (max-width: 576px) {
-        .order-detail {
-            padding: 10px;
-        }
-
-        .order-card {
-            padding: 16px;
-        }
-
-        .order-header h2 {
-            font-size: 21px;
-        }
-    }
-</style>
 
 <div class="order-detail">
 
     {# En-tête #}
-    <div class="order-header">
+    <div class="order-page-header">
         <div>
-            <div class="order-label">GESTION DES COMMANDES</div>
-            <h2>Commande n°{{ order.id }}</h2>
-            <div class="order-label mt-2">
+            <div class="order-breadcrumb">COMMANDES / DÉTAIL</div>
+            <h1>Commande n°{{ order.id }}</h1>
+            <p class="order-date">
                 Créée le {{ order.createdAt|date('d/m/Y à H:i') }}
-            </div>
+            </p>
         </div>
 
-        <div>
+        <div class="order-status">
             {{ include('admin/state.html.twig', {
                 field: {'value': order.state}
             }) }}
@@ -278,198 +23,244 @@
     </div>
 
     {# Informations générales #}
-    <div class="row g-3">
+    <section class="order-section">
 
-        <div class="col-12 col-md-6">
-            <div class="order-card h-100">
-                <h5>Informations du client</h5>
-
-                <div class="order-info">
-                    <div class="order-label">Nom du client</div>
-                    <div class="order-value">
-                        {{ order.user.firstname }} {{ order.user.lastname }}
-                    </div>
-                </div>
-
-                <div class="order-info">
-                    <div class="order-label">Adresse de livraison</div>
-                    <div class="order-value">
-                        {{ order.delivery|nl2br }}
-                    </div>
-                </div>
+        <div class="order-section-heading">
+            <span class="order-section-number">01</span>
+            <div>
+                <h2>Informations générales</h2>
+                <p>Informations relatives au client et à la prestation.</p>
             </div>
         </div>
 
-        <div class="col-12 col-md-6">
-            <div class="order-card h-100">
-                <h5>Informations de la prestation</h5>
+        <div class="order-information-grid">
 
-                <div class="row">
-                    <div class="col-6 order-info">
-                        <div class="order-label">Date prévue</div>
-                        <div class="order-value">
+            {# Client #}
+            <div class="order-information-card">
+
+                <h3>Informations du client</h3>
+
+                <div class="order-field">
+                    <span class="order-label">Nom complet</span>
+                    <span class="order-value">
+                        {{ order.user.firstname }} {{ order.user.lastname }}
+                    </span>
+                </div>
+
+                <div class="order-field">
+                    <span class="order-label">Adresse de livraison</span>
+                    <span class="order-value">
+                        {{ order.delivery|nl2br }}
+                    </span>
+                </div>
+
+            </div>
+
+            {# Prestation #}
+            <div class="order-information-card">
+
+                <h3>Informations de la prestation</h3>
+
+                <div class="order-fields-grid">
+
+                    <div class="order-field">
+                        <span class="order-label">Date prévue</span>
+                        <span class="order-value">
                             {{ order.prestationDate
                                 ? order.prestationDate|date('d/m/Y')
                                 : 'Non renseignée' }}
-                        </div>
+                        </span>
                     </div>
 
-                    <div class="col-6 order-info">
-                        <div class="order-label">Heure prévue</div>
-                        <div class="order-value">
+                    <div class="order-field">
+                        <span class="order-label">Heure prévue</span>
+                        <span class="order-value">
                             {{ order.prestationTime
                                 ? order.prestationTime|date('H:i')
                                 : 'Non renseignée' }}
-                        </div>
+                        </span>
                     </div>
 
-                    <div class="col-6 order-info">
-                        <div class="order-label">Nombre de personnes</div>
-                        <div class="order-value">
+                    <div class="order-field">
+                        <span class="order-label">Nombre de personnes</span>
+                        <span class="order-value">
                             {{ order.numberOfPeople ?? 'Non renseigné' }}
-                        </div>
+                        </span>
                     </div>
 
-                    <div class="col-6 order-info">
-                        <div class="order-label">Mode de paiement</div>
-                        <div class="order-value">
+                    <div class="order-field">
+                        <span class="order-label">Mode de paiement</span>
+                        <span class="order-value">
                             {{ order.paymentMethod ?? 'Non renseigné' }}
-                        </div>
+                        </span>
                     </div>
+
                 </div>
 
                 {% if order.stripeSessionId %}
-                    <div class="order-label">Identifiant de session Stripe</div>
-                    <small class="text-break">{{ order.stripeSessionId }}</small>
+                    <div class="order-field order-stripe-field">
+                        <span class="order-label">Identifiant de session Stripe</span>
+                        <span class="order-value order-stripe-value">
+                            {{ order.stripeSessionId }}
+                        </span>
+                    </div>
                 {% endif %}
+
             </div>
+
         </div>
-    </div>
+    </section>
 
     {# Détail de la commande #}
-    <div class="order-card">
-        <h5>Détail de la commande</h5>
+    <section class="order-section">
 
-        <div class="table-responsive">
-            <table class="table order-table mb-0">
-                <thead>
-                    <tr>
-                        <th>Menu</th>
-                        <th>Personnes</th>
-                        <th>Sous-total</th>
-                        <th>Remise</th>
-                        <th>Livraison</th>
-                        <th class="text-end">Total</th>
-                    </tr>
-                </thead>
-
-                <tbody>
-                    <tr>
-                        <td class="fw-semibold">
-                            {{ order.menu ? order.menu.title : 'Menu non renseigné' }}
-                        </td>
-
-                        <td>{{ order.numberOfPeople ?? '-' }}</td>
-
-                        <td>{{ order.menuSubtotal|default(0)|price }}</td>
-
-                        <td>
-                            {% if order.discountAmount > 0 %}
-                                - {{ order.discountAmount|price }}
-                            {% else %}
-                                <span class="order-muted">Aucune</span>
-                            {% endif %}
-                        </td>
-
-                        <td>{{ order.deliveryPrice|default(0)|price }}</td>
-
-                        <td class="text-end fw-bold">
-                            {{ order.totalPrice|default(0)|price }}
-                        </td>
-                    </tr>
-                </tbody>
-            </table>
-        </div>
-
-        <div class="order-total">
-            <div class="order-total-line">
-                <span>Sous-total du menu</span>
-                <span>{{ order.menuSubtotal|default(0)|price }}</span>
-            </div>
-
-            <div class="order-total-line">
-                <span>Remise</span>
-                <span>- {{ order.discountAmount|default(0)|price }}</span>
-            </div>
-
-            <div class="order-total-line">
-                <span>Frais de livraison</span>
-                <span>{{ order.deliveryPrice|default(0)|price }}</span>
-            </div>
-
-            <div class="order-total-line order-total-final">
-                <span>Total TTC</span>
-                <span>{{ order.totalPrice|default(0)|price }}</span>
+        <div class="order-section-heading">
+            <span class="order-section-number">02</span>
+            <div>
+                <h2>Détail de la commande</h2>
+                <p>Récapitulatif du menu et des frais associés.</p>
             </div>
         </div>
-    </div>
 
-    {# Historique des statuts #}
-    <div class="order-card">
-        <h5>Historique des statuts</h5>
-
-        {% if order.orderStatusHistories|length > 0 %}
-
+        <div class="order-table-container">
             <div class="table-responsive">
-                <table class="table history-table mb-0">
+                <table class="order-table">
                     <thead>
                         <tr>
-                            <th>Ancien statut</th>
-                            <th>Nouveau statut</th>
-                            <th>Date du changement</th>
-                            <th>Modifié par</th>
+                            <th>Menu</th>
+                            <th>Personnes</th>
+                            <th>Sous-total</th>
+                            <th>Remise</th>
+                            <th>Livraison</th>
+                            <th class="text-end">Total</th>
                         </tr>
                     </thead>
 
                     <tbody>
-                        {% for history in order.orderStatusHistories %}
-                            <tr>
-                                <td>
-                                    {{ include('admin/state.html.twig', {
-                                        field: {'value': history.oldState}
-                                    }) }}
-                                </td>
+                        <tr>
+                            <td class="order-menu-name">
+                                {{ order.menu ? order.menu.title : 'Menu non renseigné' }}
+                            </td>
 
-                                <td>
-                                    {{ include('admin/state.html.twig', {
-                                        field: {'value': history.newState}
-                                    }) }}
-                                </td>
+                            <td>{{ order.numberOfPeople ?? '-' }}</td>
 
-                                <td>
-                                    {{ history.changedAt|date('d/m/Y à H:i') }}
-                                </td>
+                            <td>{{ order.menuSubtotal|default(0)|price }}</td>
 
-                                <td>
-                                    {% if history.changedBy %}
-                                        {{ history.changedBy.firstname }}
-                                        {{ history.changedBy.lastname }}
-                                    {% else %}
-                                        <span class="order-muted">Système</span>
-                                    {% endif %}
-                                </td>
-                            </tr>
-                        {% endfor %}
+                            <td>
+                                {% if order.discountAmount > 0 %}
+                                    <span class="order-discount">
+                                        - {{ order.discountAmount|price }}
+                                    </span>
+                                {% else %}
+                                    <span class="order-muted">Aucune</span>
+                                {% endif %}
+                            </td>
+
+                            <td>{{ order.deliveryPrice|default(0)|price }}</td>
+
+                            <td class="text-end order-row-total">
+                                {{ order.totalPrice|default(0)|price }}
+                            </td>
+                        </tr>
                     </tbody>
                 </table>
             </div>
+        </div>
+
+        {# Récapitulatif financier #}
+        <div class="order-financial-container">
+
+            <div class="order-financial-line">
+                <span>Sous-total du menu</span>
+                <strong>{{ order.menuSubtotal|default(0)|price }}</strong>
+            </div>
+
+            <div class="order-financial-line">
+                <span>Remise</span>
+                <strong class="order-discount">
+                    - {{ order.discountAmount|default(0)|price }}
+                </strong>
+            </div>
+
+            <div class="order-financial-line">
+                <span>Frais de livraison</span>
+                <strong>{{ order.deliveryPrice|default(0)|price }}</strong>
+            </div>
+
+            <div class="order-financial-total">
+                <span>TOTAL TTC</span>
+                <strong>{{ order.totalPrice|default(0)|price }}</strong>
+            </div>
+
+        </div>
+    </section>
+
+    {# Historique des statuts #}
+    <section class="order-section">
+
+        <div class="order-section-heading">
+            <span class="order-section-number">03</span>
+            <div>
+                <h2>Historique des statuts</h2>
+                <p>Suivi des changements de statut de cette commande.</p>
+            </div>
+        </div>
+
+        {% if order.orderStatusHistories|length > 0 %}
+
+            <div class="order-table-container">
+                <div class="table-responsive">
+                    <table class="order-table order-history-table">
+                        <thead>
+                            <tr>
+                                <th>Ancien statut</th>
+                                <th>Nouveau statut</th>
+                                <th>Date du changement</th>
+                                <th>Modifié par</th>
+                            </tr>
+                        </thead>
+
+                        <tbody>
+                            {% for history in order.orderStatusHistories %}
+                                <tr>
+                                    <td>
+                                        {{ include('admin/state.html.twig', {
+                                            field: {'value': history.oldState}
+                                        }) }}
+                                    </td>
+
+                                    <td>
+                                        {{ include('admin/state.html.twig', {
+                                            field: {'value': history.newState}
+                                        }) }}
+                                    </td>
+
+                                    <td>
+                                        {{ history.changedAt|date('d/m/Y à H:i') }}
+                                    </td>
+
+                                    <td>
+                                        {% if history.changedBy %}
+                                            {{ history.changedBy.firstname }}
+                                            {{ history.changedBy.lastname }}
+                                        {% else %}
+                                            <span class="order-muted">Système</span>
+                                        {% endif %}
+                                    </td>
+                                </tr>
+                            {% endfor %}
+                        </tbody>
+                    </table>
+                </div>
+            </div>
 
         {% else %}
-            <p class="text-muted mb-0">
+            <div class="order-empty-history">
                 Aucun changement de statut enregistré pour cette commande.
-            </p>
+            </div>
         {% endif %}
-    </div>
+
+    </section>
 
 </div>
 

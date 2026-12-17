@@ -9,6 +9,8 @@ use EasyCorp\Bundle\EasyAdminBundle\Controller\AbstractDashboardController;
 use Symfony\Component\HttpFoundation\Response;
 use Symfony\Component\Security\Http\Attribute\IsGranted;
 
+use EasyCorp\Bundle\EasyAdminBundle\Config\Assets;
+
 use App\Entity\User;
 use App\Entity\Category;
 use App\Entity\Order;
@@ -29,21 +31,40 @@ use App\Controller\Admin\UsefullLinkCrudController;
 use App\Controller\Admin\LegalPageCrudController;
 
 use EasyCorp\Bundle\EasyAdminBundle\Router\AdminUrlGenerator;
+
+use EasyCorp\Bundle\EasyAdminBundle\Config\UserMenu;
+use Symfony\Component\Security\Core\User\UserInterface;
+
 // Cette classe permet de fabriquer des URLs vers une page EasyAdmin.
 
 #[IsGranted('ROLE_ADMIN')]
 #[AdminDashboard(routePath: '/admin', routeName: 'admin')]
 class DashboardController extends AbstractDashboardController
 {
+
+    /*stylisation en tete */ 
+    public function configureUserMenu(UserInterface $user): UserMenu
+    {
+        return parent::configureUserMenu($user)
+            ->displayUserName(false)
+            ->displayUserAvatar(true)
+            ->addMenuItems([
+                MenuItem::linkToRoute(
+                    'Mon profil',
+                    'fas fa-user',
+                    'admin_account_profile'
+                ),
+            ]);
+    }
+        public function configureAssets(): Assets
+    {
+        return Assets::new()
+            ->addCssFile('css/admin.css');
+    }
     // ce fichier est le point d'entrée de mon interface d'admin 
     public function index(): Response
     {
         return $this->render('admin/dashboard.html.twig');
-
-        // quand tu arrives sur: http://localhost:8000/admin - Au lieu d'afficher la page Dashboard par défaut, on va rediriger directement vers une page CRUD.
-
-        // Tu demandes au conteneur Symfony : Donne-moi un objet AdminUrlGenerator.
-        // $adminUrlGenerator = $this->container->get(AdminUrlGenerator::class);
 
     }
 
@@ -52,7 +73,8 @@ class DashboardController extends AbstractDashboardController
           // Config générale du tableau de bord
         return Dashboard::new()
         // Le texte affiché en haut à gauche de l'administration
-            ->setTitle('Vite&Gourmand');
+            ->setTitle('Vite&Gourmand')
+            ->disableDarkMode();
     }
 
     public function configureMenuItems(): iterable

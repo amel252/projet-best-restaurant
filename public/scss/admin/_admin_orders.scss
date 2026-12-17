@@ -1,0 +1,375 @@
+/* ==========================================
+   VITE & GOURMAND
+   FICHE DETAIL COMMANDE - EASYADMIN
+========================================== */
+
+/* Conteneur principal */
+
+.order-detail {
+    width: 100%;
+    max-width: 1350px;
+    margin: 0 auto;
+    padding: 28px;
+    background-color: #f5f7fa !important;
+    color: #344054 !important;
+    font-size: 13px;
+}
+
+/* ==========================================
+   EN-TETE
+========================================== */
+
+.order-detail .order-page-header {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    gap: 20px;
+    padding: 0 0 25px;
+    margin-bottom: 25px;
+    background: transparent !important;
+    border-bottom: 1px solid #d0d5dd;
+}
+
+.order-detail .order-breadcrumb {
+    margin-bottom: 9px;
+    color: #667085 !important;
+    font-size: 11px;
+    font-weight: 700;
+    letter-spacing: 1px;
+}
+
+.order-detail .order-page-header h1 {
+    margin: 0;
+    color: #101828 !important;
+    font-size: 26px;
+    font-weight: 700;
+}
+
+.order-detail .order-date {
+    margin: 8px 0 0;
+    color: #667085 !important;
+    font-size: 13px;
+}
+
+.order-detail .order-status {
+    display: flex;
+    align-items: center;
+}
+
+/* ==========================================
+   SECTIONS
+========================================== */
+
+.order-detail .order-section {
+    padding: 25px;
+    margin-bottom: 25px;
+    background: #ffffff !important;
+    color: #344054 !important;
+    border: 1px solid #d0d5dd !important;
+    border-radius: 8px;
+}
+
+.order-detail .order-section-heading {
+    display: flex;
+    align-items: center;
+    gap: 14px;
+    padding-bottom: 18px;
+    margin-bottom: 22px;
+    background: #ffffff !important;
+    border-bottom: 1px solid #e4e7ec;
+}
+
+.order-detail .order-section-number {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    width: 34px;
+    height: 34px;
+    flex-shrink: 0;
+    background: #eff4ff !important;
+    border: 1px solid #d1e0ff;
+    border-radius: 6px;
+    color: #175cd3 !important;
+    font-size: 13px;
+    font-weight: 700;
+}
+
+.order-detail .order-section-heading h2 {
+    margin: 0;
+    color: #101828 !important;
+    font-size: 17px;
+    font-weight: 700;
+}
+
+.order-detail .order-section-heading p {
+    margin: 5px 0 0;
+    color: #667085 !important;
+    font-size: 12px;
+}
+
+/* ==========================================
+   INFORMATIONS CLIENT ET PRESTATION
+========================================== */
+
+.order-detail .order-information-grid {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 20px;
+}
+
+.order-detail .order-information-card {
+    min-width: 0;
+    padding: 20px;
+    background: #ffffff !important;
+    border: 1px solid #d0d5dd !important;
+    border-radius: 7px;
+    color: #344054 !important;
+}
+
+.order-detail .order-information-card h3 {
+    padding-bottom: 14px;
+    margin: 0 0 18px;
+    background: #ffffff !important;
+    border-bottom: 1px solid #e4e7ec;
+    color: #344054 !important;
+    font-size: 14px;
+    font-weight: 700;
+}
+
+.order-detail .order-field {
+    display: flex;
+    flex-direction: column;
+    gap: 6px;
+    min-width: 0;
+    margin-bottom: 18px;
+}
+
+.order-detail .order-field:last-child {
+    margin-bottom: 0;
+}
+
+.order-detail .order-label {
+    color: #667085 !important;
+    font-size: 12px;
+    font-weight: 500;
+}
+
+.order-detail .order-value {
+    color: #101828 !important;
+    font-size: 13px;
+    font-weight: 600;
+    line-height: 1.6;
+    overflow-wrap: anywhere;
+}
+
+.order-detail .order-fields-grid {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 10px 20px;
+}
+
+.order-detail .order-stripe-field {
+    padding-top: 15px;
+    border-top: 1px solid #e4e7ec;
+}
+
+.order-detail .order-stripe-value {
+    color: #667085 !important;
+    font-size: 11px;
+    font-weight: 400;
+}
+
+/* ==========================================
+   TABLEAU DETAIL COMMANDE ET HISTORIQUE
+========================================== */
+
+.order-detail .order-table-container {
+    width: 100%;
+    overflow-x: auto;
+    background: #ffffff !important;
+    border: 1px solid #cbd5e1 !important;
+    border-radius: 7px;
+}
+
+.order-detail .order-table-container .table-responsive {
+    margin: 0;
+    background: #ffffff !important;
+}
+
+.order-detail .order-table {
+    width: 100%;
+    margin: 0;
+    border-collapse: collapse !important;
+    background: #ffffff !important;
+    color: #344054 !important;
+}
+
+.order-detail .order-table thead th {
+    padding: 14px 15px;
+    background: #f1f5f9 !important;
+    border: 1px solid #cbd5e1 !important;
+    color: #344054 !important;
+    font-size: 12px;
+    font-weight: 700;
+    text-align: left;
+    white-space: nowrap;
+}
+
+.order-detail .order-table tbody tr,
+.order-detail .order-table tbody td {
+    background: #ffffff !important;
+}
+
+.order-detail .order-table tbody td {
+    padding: 15px;
+    border: 1px solid #cbd5e1 !important;
+    color: #344054 !important;
+    font-size: 13px;
+    vertical-align: middle;
+}
+
+.order-detail .order-menu-name {
+    color: #101828 !important;
+    font-weight: 700;
+}
+
+.order-detail .order-row-total {
+    color: #101828 !important;
+    font-weight: 700;
+    white-space: nowrap;
+}
+
+.order-detail .order-discount {
+    color: #039855 !important;
+    font-weight: 600;
+}
+
+.order-detail .order-muted {
+    color: #98a2b3 !important;
+    font-weight: 400;
+}
+
+/* Alignement des totaux */
+
+.order-detail .text-end {
+    text-align: right !important;
+}
+
+/* ==========================================
+   RECAPITULATIF FINANCIER
+========================================== */
+
+.order-detail .order-financial-container {
+    width: 100%;
+    max-width: 420px;
+    margin: 22px 0 0 auto;
+    padding: 15px 18px;
+    background: #ffffff !important;
+    border: 1px solid #cbd5e1 !important;
+    border-radius: 7px;
+    color: #344054 !important;
+}
+
+.order-detail .order-financial-line {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    gap: 15px;
+    padding: 10px 0;
+    background: #ffffff !important;
+    color: #475467 !important;
+    font-size: 13px;
+}
+
+.order-detail .order-financial-line strong {
+    color: #344054 !important;
+    font-weight: 600;
+}
+
+.order-detail .order-financial-total {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    gap: 15px;
+    padding: 17px 0 5px;
+    margin-top: 8px;
+    background: #ffffff !important;
+    border-top: 1px solid #cbd5e1 !important;
+    color: #101828 !important;
+    font-size: 14px;
+    font-weight: 700;
+}
+
+.order-detail .order-financial-total strong {
+    color: #175cd3 !important;
+    font-size: 22px;
+    font-weight: 700;
+    white-space: nowrap;
+}
+
+/* ==========================================
+   HISTORIQUE VIDE
+========================================== */
+
+.order-detail .order-empty-history {
+    padding: 20px;
+    background: #f8fafc !important;
+    border: 1px solid #cbd5e1 !important;
+    border-radius: 7px;
+    color: #667085 !important;
+    font-size: 13px;
+}
+
+/* ==========================================
+   RESPONSIVE TABLETTE
+========================================== */
+
+@media (max-width: 900px) {
+
+    .order-detail {
+        padding: 20px;
+    }
+
+    .order-detail .order-information-grid {
+        grid-template-columns: 1fr;
+    }
+
+}
+
+/* ==========================================
+   RESPONSIVE MOBILE
+========================================== */
+
+@media (max-width: 576px) {
+
+    .order-detail {
+        padding: 12px;
+    }
+
+    .order-detail .order-section {
+        padding: 16px;
+    }
+
+    .order-detail .order-page-header {
+        align-items: flex-start;
+        flex-direction: column;
+    }
+
+    .order-detail .order-page-header h1 {
+        font-size: 22px;
+    }
+
+    .order-detail .order-information-card {
+        padding: 15px;
+    }
+
+    .order-detail .order-fields-grid {
+        grid-template-columns: 1fr;
+        gap: 10px;
+    }
+
+    .order-detail .order-financial-total strong {
+        font-size: 19px;
+    }
+
+}
